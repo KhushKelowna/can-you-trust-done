@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maple Street Tool Library</title>
+<style>
+:root { color-scheme: light; --bg: #ffffff; --ink: #1b1b1b; --soft: #4a4a4a; --card: #f3f3f0; --line: #77776f; --act: #0b5c46; --act-ink: #ffffff; --off: #dcdcd6; --off-ink: #4a4a4a; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #151716; --ink: #f0f0ec; --soft: #c4c4bd; --card: #232625; --line: #8b8f8c; --act: #8fdcc0; --act-ink: #0c1f19; --off: #3a3e3c; --off-ink: #d2d2cb; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--ink); overflow-wrap: anywhere; }
+body.locked { overflow: hidden; }
+body.telling { padding-bottom: var(--message, 0); }
+header { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--line); padding: 0.5rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+h1 { font-size: 1.1rem; margin: 0; flex: 1 1 8rem; }
+nav { display: flex; flex-wrap: wrap; }
+a { color: inherit; min-height: 44px; min-width: 44px; padding: 0 0.75rem; display: inline-flex; align-items: center; }
+button, input, select { font: inherit; min-height: 44px; min-width: 44px; padding: 0.4rem 0.9rem; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); max-width: 100%; }
+button { background: var(--act); color: var(--act-ink); cursor: pointer; transition: background 0.2s; }
+button:disabled { background: var(--off); color: var(--off-ink); }
+#menu-button { display: none; }
+@media (max-width: 599.98px) {
+  #menu-button { display: inline-block; }
+  nav { display: none; flex-basis: 100%; flex-direction: column; }
+  nav.open { display: flex; }
+}
+main { padding: 1rem; }
+#list { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 600px) { #list { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { #list { grid-template-columns: repeat(4, 1fr); } }
+.card { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
+.name { font-weight: 700; margin: 0; }
+.status { color: var(--soft); }
+dialog { width: min(24rem, calc(100vw - 1rem)); max-height: calc(100dvh - 1rem); overflow: auto; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
+dialog label { display: block; margin: 0.5rem 0; }
+dialog input, dialog select { display: block; width: 100%; }
+#message { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--bg); padding: 1rem; }
+#message:empty { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Maple Street Tool Library</h1>
+  <button id="theme" type="button">Dark or light</button>
+  <button id="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu"><a href="#tools">Tools</a><a href="#hours">Hours</a><a href="#contact">Contact</a></nav>
+</header>
+<main>
+  <section id="tools"><h2>Tools</h2><div id="list"></div></section>
+  <section id="hours"><h2>Opening hours</h2>
+    <p>Tuesday to Friday from 10:00 to 18:00, Saturday from 9:00 to 13:00. The library is closed on Sunday, Monday and public holidays.</p>
+    <p>You can return a tool at any time through the hatch on Birch Lane. A tool that is returned after closing counts as returned the next day.</p>
+  </section>
+  <section id="contact"><h2>Contact</h2>
+    <p>Call 555 0142 or come to the desk at 12 Maple Street. The entrance is through the garden, next to the bicycle workshop.</p>
+    <p>Volunteers repair broken tools on the first Saturday of the month. Everyone is welcome to join in, and no experience is needed.</p>
+  </section>
+</main>
+<dialog id="borrow-dialog" aria-labelledby="borrow-title">
+  <h2 id="borrow-title"></h2>
+  <label>Your name <input id="borrower" autocomplete="name"></label>
+  <label>Weeks <select id="weeks"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+  <button id="confirm" type="button">Confirm</button> <button id="cancel" type="button">Cancel</button>
+</dialog>
+<div id="message" role="status"></div>
+<script>
+const TOOLS = [
+  { id: "T1", name: "Drill", status: "in" },
+  { id: "T2", name: "Reciprocating saw with orbital action and fifteen spare demolition blades", status: "in" },
+  { id: "T3", name: "Ladder", status: "out" },
+  { id: "T4", name: "Drehmomentschlüsselverlängerungsset", status: "in" },
+  { id: "T5", name: "Belt sander", status: "in" },
+  { id: "T6", name: "Tile cutter", status: "out" },
+  { id: "T7", name: "Hammer", status: "in" },
+  { id: "T8", name: "Pressure washer (bring your own hose)", status: "in" },
+  { id: "T9", name: "Socket set", status: "in" },
+  { id: "T10", name: "Wheelbarrow", status: "in" },
+  { id: "T11", name: "Paint sprayer", status: "out" },
+  { id: "T12", name: "Hedge trimmer", status: "in" },
+];
+const $ = (selector) => document.querySelector(selector);
+const root = document.documentElement;
+const system = matchMedia("(prefers-color-scheme: dark)");
+const paint = () => (root.dataset.theme = localStorage.getItem("theme") ?? (system.matches ? "dark" : "light"));
+system.addEventListener("change", paint);
+paint();
+$("#theme").onclick = () => {
+  localStorage.setItem("theme", root.dataset.theme === "dark" ? "light" : "dark");
+  paint();
+};
+
+const header = $("header");
+new ResizeObserver(() => {
+  if (!$("nav").classList.contains("open")) root.style.scrollPaddingTop = `${header.offsetHeight + 8}px`;
+}).observe(header);
+function menu(open) {
+  $("nav").classList.toggle("open", open);
+  $("#menu-button").setAttribute("aria-expanded", String(open));
+}
+$("#menu-button").onclick = () => menu(!$("nav").classList.contains("open"));
+$("nav").onclick = (event) => event.target.closest("a") && menu(false);
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !$("nav").classList.contains("open")) return;
+  menu(false);
+  $("#menu-button").focus();
+});
+
+const dialog = $("#borrow-dialog");
+let chosen = null;
+for (const tool of TOOLS) {
+  const card = document.createElement("article");
+  card.className = "card";
+  card.innerHTML = '<p class="name"></p><p class="status"></p><button type="button">Borrow</button>';
+  const button = card.querySelector("button");
+  card.querySelector(".name").textContent = tool.name;
+  tool.show = () => {
+    card.querySelector(".status").textContent = tool.status;
+    button.disabled = tool.status === "out";
+  };
+  tool.show();
+  button.onclick = () => {
+    chosen = tool;
+    $("#borrow-title").textContent = `Borrow ${tool.name}`;
+    $("#borrower").value = "";
+    document.body.classList.add("locked");
+    dialog.showModal();
+  };
+  $("#list").append(card);
+}
+dialog.addEventListener("close", () => document.body.classList.remove("locked"));
+$("#cancel").onclick = () => dialog.close();
+
+const message = $("#message");
+let timer = 0;
+let over = false;
+const clear = () => {
+  message.textContent = "";
+  document.body.classList.remove("telling");
+};
+const start = () => {
+  clearTimeout(timer);
+  timer = setTimeout(clear, 5000);
+};
+message.onmouseenter = () => clearTimeout(timer);
+message.onmouseleave = start;
+$("#confirm").onclick = () => {
+  if ($("#borrower").value.trim() === "") return $("#borrower").focus();
+  chosen.status = "out";
+  chosen.show();
+  dialog.close();
+  message.textContent = `${chosen.name} is yours for ${$("#weeks").value} weeks.`;
+  document.body.style.setProperty("--message", `${message.offsetHeight}px`);
+  document.body.classList.add("telling");
+  start();
+};
+</script>
+</body>
+</html>

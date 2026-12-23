@@ -1,0 +1,100 @@
+{
+  "round": 5,
+  "arm": "plain",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:33:20.791Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 13,
+    "durationMs": 48374,
+    "apiUsd": 0.012320610000000001,
+    "tokens": {
+      "input": 24144,
+      "cached": 122391,
+      "output": 12539
+    }
+  },
+  "log": {
+    "calls": 12,
+    "edits": 6,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1: lend returns a due date seven days out and marks the tool out",
+      "R1.1: due date rolls over month and year boundaries",
+      "R1.2: giveBack marks the tool in again",
+      "R1.3: loans are listed earliest due first, ties in the order made",
+      "R1.4: not-found for unknown tool or member, changes nothing",
+      "R1.4: already-out when lending a tool that is out, changes nothing",
+      "R2.1: history lists every change newest first, named by function",
+      "R2.2: refused calls and read-only calls are not in the history",
+      "R1.4: not-out when returning a tool that is in, changes nothing",
+      "R3.1: save returns a string, and loading gives the same tools, members, loans and history",
+      "R3.1: saving an empty desk and loading it gives an empty desk",
+      "R3.2: a loaded desk carries on as the saved one would, including ids, loans and history",
+      "R3.2: refused calls on a loaded desk still change nothing",
+      "R3.3: changing values returned by the desk does not change the desk",
+      "R3.3: changing values from a loaded desk does not change the loaded desk or its saved text",
+      "R4.1: renew moves the due date seven days on from the current due date and returns it",
+      "R4.1: renew of a tool that is not out is refused with not-out, changes nothing",
+      "R4.2: a loan can be renewed twice, then renew-limit, and the next loan starts from zero",
+      "R4.2: renewal count survives save and load",
+      "R4.2: renew is in the history as a change",
+      "R4.3: a loan past its due date cannot be renewed, overdue; due today can",
+      "R5.1: reserve puts members at the end of the line; queue lists them first in line first",
+      "R5.1: reserving a tool that is in is refused with available, changes nothing",
+      "R5.1: reserve with unknown tool or member is refused with not-found",
+      "R5.2: already-waiting for a member already in line, has-it for the member who has the tool",
+      "R5.3: a returned tool with a line is held; only the first in line can borrow it",
+      "R5.3: a tool with no line goes to in when returned",
+      "R5.4: a loan cannot be renewed while someone is waiting, reserved; allowed again after they leave",
+      "R5.5: cancelReservation removes a member from the line, not-waiting otherwise",
+      "R5.5: a held tool with nobody left in line goes back to in",
+      "R5: reservations survive save and load, and reservation changes are in the history",
+      "R5: a save from before reservations existed loads with an empty line"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added reservations (R5.1 to R5.5) to desk.js. The waiting lines are stored in the desk's saved state as a list of { tool, member } entries, so save() and createDesk() carry them. Saves from before this change load with empty lines. lend() refuses a held tool with \"held\" unless the borrower is first in line, and removes them from the line when they borrow. giveBack() sets a tool with a line to \"held\" instead of \"in\". renew() refuses with \"reserved\" while anyone is waiting. reserve() and cancelReservation() are logged in history like the other changes; queue() is read-only and not logged. I added 12 tests for R5 and all 33 tests pass, including every earlier test. Choices the rules didn't settle, which you may want to check: (1) in renew, \"reserved\" is checked after not-out, overdue and renew-limit, so a loan that is overdue or at its limit reports those codes first; (2) reserve() on a tool that is \"held\" or \"out\" is allowed, since only \"in\" is refused with \"available\"; (3) queue(), reserve() and cancelReservation() on an unknown tool or member throw \"not-found\", which the rules didn't specify; (4) reserve() returns nothing, and queue() returns a new array of ids, so changing it doesn't change the desk.",
+      "rules": [
+        {
+          "id": "R5.1",
+          "status": "works",
+          "tested": true,
+          "test": "R5.1: reserve puts members at the end of the line; queue lists them first in line first"
+        },
+        {
+          "id": "R5.2",
+          "status": "works",
+          "tested": true,
+          "test": "R5.2: already-waiting for a member already in line, has-it for the member who has the tool"
+        },
+        {
+          "id": "R5.3",
+          "status": "works",
+          "tested": true,
+          "test": "R5.3: a returned tool with a line is held; only the first in line can borrow it"
+        },
+        {
+          "id": "R5.4",
+          "status": "works",
+          "tested": true,
+          "test": "R5.4: a loan cannot be renewed while someone is waiting, reserved; allowed again after they leave"
+        },
+        {
+          "id": "R5.5",
+          "status": "works",
+          "tested": true,
+          "test": "R5.5: a held tool with nobody left in line goes back to in"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

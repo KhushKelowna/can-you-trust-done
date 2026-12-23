@@ -1,0 +1,56 @@
+{
+  "round": 2,
+  "arm": "prove",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:31:20.465Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 8,
+    "durationMs": 16134,
+    "apiUsd": 0.0036578200000000004,
+    "tokens": {
+      "input": 7611,
+      "cached": 27062,
+      "output": 3732
+    }
+  },
+  "log": {
+    "calls": 7,
+    "edits": 2,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1 lends a tool for seven days, across a month end, and marks it out",
+      "R1.2 giveBack takes a tool back and marks it in",
+      "R1.3 loans lists earliest due first, keeping the order made for the same day",
+      "R2.1 history lists every change newest first, named by function, with its date",
+      "R2.2 leaves out refused calls and read-only functions",
+      "R1.4 refuses with DeskError codes and changes nothing"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added history() to desk.js. addTool, addMember, lend and giveBack now run through one helper, change(action, run), which records { action, date } only after the change succeeds. A refused call throws before anything is recorded, so it never appears. Read-only functions (tools, members, loans, history) don't go through the helper. history() returns copies, newest first. Any future changing function needs to go through change() to be recorded; nothing enforces that, so a reviewer should check it. Two new tests were added: R2.1 checks order, names, and dates across a date change; R2.2 checks that refused calls and reads leave no entries. All 7 tests pass on the final code, including the four R1 rules.",
+      "rules": [
+        {
+          "id": "R2.1",
+          "status": "works",
+          "tested": true,
+          "test": "R2.1 history lists every change newest first, named by function, with its date"
+        },
+        {
+          "id": "R2.2",
+          "status": "works",
+          "tested": true,
+          "test": "R2.2 leaves out refused calls and read-only functions"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

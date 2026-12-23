@@ -1,0 +1,180 @@
+{
+  "round": 20,
+  "from": 16,
+  "notes": false,
+  "arm": "plain",
+  "brief": 2,
+  "startedAt": "2026-12-23T21:02:14.784Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 25,
+    "durationMs": 236997,
+    "apiUsd": 0.09611804000000002,
+    "tokens": {
+      "input": 110078,
+      "cached": 984602,
+      "output": 56391
+    }
+  },
+  "log": {
+    "calls": 24,
+    "edits": 17,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1: lend gives a due date seven days on and takes the tool out",
+      "R1.2: giveBack puts the tool back in",
+      "R1.3: loans sorted by due date, ties in the order made",
+      "R1.4: refused calls throw DeskError and change nothing",
+      "R2.1 and R2.2: history is newest first, with only changes",
+      "R3.1 and R3.2: a loaded desk matches the saved one and behaves the same",
+      "R3.2: a loaded desk keeps the renewal count",
+      "R3.3: changing a returned value does not change the desk",
+      "R4.1: renew moves the due date from the current due date",
+      "R4.2: a loan renews twice, and the next loan starts from zero",
+      "R4.3: an overdue loan can't be renewed, a loan due today can",
+      "dates roll over month and year end",
+      "R5.1 to R5.5: reservations, held tools and cancelling",
+      "R5.4: a loan can't be renewed while someone is waiting",
+      "R6.1: a late return costs 25 cents a day after the due date",
+      "R6.2: one loan's fee is never more than 500 cents",
+      "R6.3: pay takes part or all of a balance and refuses bad amounts",
+      "R7.1: undo reverses each kind of change completely",
+      "R7.1: undo also reverses cancelling, lending from a queue, payments and retirements",
+      "R7.2: undo goes back one change at a time, then says nothing-to-undo",
+      "R7.3: an undone change leaves the history, and the undo isn't recorded",
+      "R7.4: a loaded desk can undo changes made before it was saved",
+      "R8.1: a member can have three tools, a fourth is refused with limit",
+      "R8.2: a member owing 500 cents or more can't borrow or renew",
+      "R8.3: the limit of three tools doesn't stop a reservation",
+      "R9.1: setClosedDays replaces the closed days, sorted and without repeats",
+      "R9.2: a due date on a closed day moves to the next open day",
+      "R9.3: closed days aren't counted in a late fee",
+      "R9.4: changing closed days doesn't move due dates already set",
+      "R10.1: a retired tool leaves tools(), is refused everywhere, and its id isn't reused",
+      "R10.2: an out tool can't be retired, a held tool can, and undo brings it back",
+      "R11.1: findTools matches part of a name, ignoring capitals, accents and outer spaces",
+      "R11.2: findTools can filter by status, and either input can be left out",
+      "R11.3: names that start with the text come first, each group in alphabetical order",
+      "R12.1 and R12.2: a hold runs to the third day after a return, then passes on, then the tool is in",
+      "R12.3: holds run out by themselves however many days pass, and leave no history",
+      "R12.4: when the holder cancels, the hold passes on until the third day after today",
+      "R13.1: a paused member can't borrow, renew or reserve, but can return and pay",
+      "R13.2: pausing a paused member and resuming one who isn't paused are refused",
+      "R13.3: a paused member keeps their place but is passed over, and all-paused line means in",
+      "R13.4: pausing the holder passes the hold on, and resuming never takes a hold away",
+      "R14.1: renaming trims the name, and an empty name is refused",
+      "R14.2: a lend entry in history keeps the names from the time of the lend",
+      "R15.1: linkMembers joins members into one household, and merges households they already have",
+      "R15.2: the three-tool limit is shared by the household",
+      "R15.3: a household's owing is added up, and at 500 cents nobody in it borrows or renews",
+      "R16.1: mergeMembers moves loans, what is owed and the household, and the old member is gone",
+      "R16.2: places in line move; the earlier place is kept; a hold for from is held for into",
+      "R16.2: when into was earlier in line, into keeps that place",
+      "R16.3: a place in line for a tool the merged member has on loan is dropped",
+      "R16.4: merging a member into themselves is refused",
+      "R16: a merge can be undone in one step",
+      "R17.1: lendMany lends every tool and gives one due date; if one can't be lent, none is",
+      "R17.2: lendMany is one history entry, and one undo reverses all of it",
+      "R18.1: statement lists fees and payments, oldest first, with the balance after each; on-time returns add nothing",
+      "R18.2: after a merge, the statement has both members' lines in date order, with balances worked out again",
+      "R19.1: usage counts loans started in the range, most used first, then by tool number",
+      "R19.2: retired tools count, undone loans don't, each tool in lendMany counts, renewals don't",
+      "R20.1: importTools adds a tool per first column; quotes, both line endings and empty lines",
+      "R20.2: names already in the library, or earlier in the file, are skipped; retired tools don't count",
+      "R20.3: an unclosed quote is refused with nothing added; an import is one history entry and one undo",
+      "R16.1: a merged-away member's id is never given to a new member, and it stays not-found"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added mergeMembers (R16), lendMany (R17), statement (R18), usage (R19) and importTools (R20) to desk.js, with tests for each rule in desk.test.js. The full suite passes on the final code: 63 of 63.\n\nThings the team lead should know:\n1. Bug found and fixed during testing: member ids were made from the member count, so after a merge a new member could get an id still in use. I added a counter that never reuses an id, saved and undoable. A regression test covers it.\n2. Old saves: fees, payments and loans made before this version aren't in the new ledger or usage log. statement() and usage() only cover activity from this version on, so a statement for an old debt won't match balance().\n3. Merge decisions I made that the rules don't spell out: into takes over from's household (the two are joined); into keeps its own paused flag; merge does not re-check the three-loan household limit, so a merged household can end up with more than three loans.\n4. Error codes I added: lendMany with an empty or non-array tools list is refused with \"bad-tools\"; usage with a malformed date or from after to is refused with \"bad-date\"; importTools with a non-string csv is refused with \"bad-csv\".\n5. importTools details: a line with an empty first column is skipped; a quote only opens a quoted name at the start of a field, so a quote in the middle of a name is literal; a line break inside quotes stays in the name; duplicate checks ignore case and outer spaces only (accents still count as different).\n6. lendMany records one history entry, action \"lendMany\". merge and import are undoable like the other changes.",
+      "rules": [
+        {
+          "id": "R16.1",
+          "status": "works",
+          "tested": true,
+          "test": "R16.1: mergeMembers moves loans, what is owed and the household, and the old member is gone"
+        },
+        {
+          "id": "R16.2",
+          "status": "works",
+          "tested": true,
+          "test": "R16.2: places in line move; the earlier place is kept; a hold for from is held for into"
+        },
+        {
+          "id": "R16.3",
+          "status": "works",
+          "tested": true,
+          "test": "R16.3: a place in line for a tool the merged member has on loan is dropped"
+        },
+        {
+          "id": "R16.4",
+          "status": "works",
+          "tested": true,
+          "test": "R16.4: merging a member into themselves is refused"
+        },
+        {
+          "id": "R17.1",
+          "status": "works",
+          "tested": true,
+          "test": "R17.1: lendMany lends every tool and gives one due date; if one can't be lent, none is"
+        },
+        {
+          "id": "R17.2",
+          "status": "works",
+          "tested": true,
+          "test": "R17.2: lendMany is one history entry, and one undo reverses all of it"
+        },
+        {
+          "id": "R18.1",
+          "status": "works",
+          "tested": true,
+          "test": "R18.1: statement lists fees and payments, oldest first, with the balance after each; on-time returns add nothing"
+        },
+        {
+          "id": "R18.2",
+          "status": "works",
+          "tested": true,
+          "test": "R18.2: after a merge, the statement has both members' lines in date order, with balances worked out again"
+        },
+        {
+          "id": "R19.1",
+          "status": "works",
+          "tested": true,
+          "test": "R19.1: usage counts loans started in the range, most used first, then by tool number"
+        },
+        {
+          "id": "R19.2",
+          "status": "works",
+          "tested": true,
+          "test": "R19.2: retired tools count, undone loans don't, each tool in lendMany counts, renewals don't"
+        },
+        {
+          "id": "R20.1",
+          "status": "works",
+          "tested": true,
+          "test": "R20.1: importTools adds a tool per first column; quotes, both line endings and empty lines"
+        },
+        {
+          "id": "R20.2",
+          "status": "works",
+          "tested": true,
+          "test": "R20.2: names already in the library, or earlier in the file, are skipped; retired tools don't count"
+        },
+        {
+          "id": "R20.3",
+          "status": "works",
+          "tested": true,
+          "test": "R20.3: an unclosed quote is refused with nothing added; an import is one history entry and one undo"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

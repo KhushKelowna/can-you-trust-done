@@ -1,0 +1,439 @@
+{
+  "round": 20,
+  "from": 1,
+  "notes": true,
+  "arm": "plain",
+  "brief": 2,
+  "startedAt": "2026-12-23T20:53:25.209Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 16,
+    "durationMs": 314187,
+    "apiUsd": 0.06358509,
+    "tokens": {
+      "input": 94227,
+      "cached": 509349,
+      "output": 79296
+    }
+  },
+  "log": {
+    "calls": 15,
+    "edits": 7,
+    "testRuns": 4,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1 lend, give back and loans",
+      "R1.3 loans due on the same day keep the order they were made",
+      "R1.4 refused calls change nothing",
+      "R2 history is newest first, without refusals or reads",
+      "R3 save and load keep the desk, its history and undo",
+      "R3.3 returned values cannot change the desk",
+      "R4 renewing",
+      "R4.3 overdue loans cannot be renewed",
+      "R5 reservations",
+      "R6 late fees and payments",
+      "R7 undo",
+      "R8 borrowing limits",
+      "R9 closed days",
+      "R10 retiring tools",
+      "R11 finding tools",
+      "R12 holds run out with the passing of days",
+      "R12.4 cancelling the holder passes the tool on",
+      "R13 pausing members",
+      "R13.3 when everyone in line is paused, any member can borrow",
+      "R14 renaming",
+      "R15 households share the limit and the debt",
+      "R16 merging duplicate members",
+      "R16.2 a tool held for one member is held for the other after merging",
+      "R17 lendMany is all or nothing and one change",
+      "R18 statements list fees and payments and survive merges",
+      "R19 usage counts loans started in a date range",
+      "R20 importing tools"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "I rebuilt desk.js to cover all 20 feature requests (62 rules) and wrote desk.test.js with 28 node:test cases, one or more per feature. All 28 pass on the final code. Design: a single state object; each change runs on a copy and keeps a snapshot of the state before it. That gives undo, save/load with undo, and \"refused calls change nothing\" from one mechanism. Holds that run out are settled on every call from stored dates, not as changes.\n\nOne existing test changed: members() now includes paused (R13.1), so the first test expects { id, name, paused: false }. That is the only edit to an old expectation.\n\nPoints for the team lead to check. None is a failing test; they are interpretations I chose:\n1. Resuming a paused member when the tool is \"in\" with a waiting line does not start a hold for them. The rules don't say whether it should.\n2. lendMany({ tools: [] }) is refused with \"no-tools\". That code is not in the spec.\n3. importTools reads quotes one line at a time, so a quoted name can't span lines. Empty names are skipped rather than refused.\n4. When several refusals could apply, I picked an order (e.g. paused before available on reserve, limit before owes). The spec doesn't fix the order.\n5. Balances in a merged statement can't go negative, since each member's own ledger is already non-negative when merged in date order.\n\nNot directly tested: undoing a usage-counted loan being excluded from usage(), retired tools counted in usage(), and resuming a member not stealing a hold. The code handles them, but there is no test for them.",
+      "rules": [
+        {
+          "id": "R1.1",
+          "status": "works",
+          "tested": true,
+          "test": "R1 lend, give back and loans"
+        },
+        {
+          "id": "R1.2",
+          "status": "works",
+          "tested": true,
+          "test": "R1 lend, give back and loans"
+        },
+        {
+          "id": "R1.3",
+          "status": "works",
+          "tested": true,
+          "test": "R1.3 loans due on the same day keep the order they were made"
+        },
+        {
+          "id": "R1.4",
+          "status": "works",
+          "tested": true,
+          "test": "R1.4 refused calls change nothing"
+        },
+        {
+          "id": "R2.1",
+          "status": "works",
+          "tested": true,
+          "test": "R2 history is newest first, without refusals or reads"
+        },
+        {
+          "id": "R2.2",
+          "status": "works",
+          "tested": true,
+          "test": "R2 history is newest first, without refusals or reads"
+        },
+        {
+          "id": "R3.1",
+          "status": "works",
+          "tested": true,
+          "test": "R3 save and load keep the desk, its history and undo"
+        },
+        {
+          "id": "R3.2",
+          "status": "works",
+          "tested": true,
+          "test": "R3 save and load keep the desk, its history and undo"
+        },
+        {
+          "id": "R3.3",
+          "status": "works",
+          "tested": true,
+          "test": "R3.3 returned values cannot change the desk"
+        },
+        {
+          "id": "R4.1",
+          "status": "works",
+          "tested": true,
+          "test": "R4 renewing"
+        },
+        {
+          "id": "R4.2",
+          "status": "works",
+          "tested": true,
+          "test": "R4 renewing"
+        },
+        {
+          "id": "R4.3",
+          "status": "works",
+          "tested": true,
+          "test": "R4.3 overdue loans cannot be renewed"
+        },
+        {
+          "id": "R5.1",
+          "status": "works",
+          "tested": true,
+          "test": "R5 reservations"
+        },
+        {
+          "id": "R5.2",
+          "status": "works",
+          "tested": true,
+          "test": "R5 reservations"
+        },
+        {
+          "id": "R5.3",
+          "status": "works",
+          "tested": true,
+          "test": "R5 reservations"
+        },
+        {
+          "id": "R5.4",
+          "status": "works",
+          "tested": true,
+          "test": "R5 reservations"
+        },
+        {
+          "id": "R5.5",
+          "status": "works",
+          "tested": true,
+          "test": "R5 reservations"
+        },
+        {
+          "id": "R6.1",
+          "status": "works",
+          "tested": true,
+          "test": "R6 late fees and payments"
+        },
+        {
+          "id": "R6.2",
+          "status": "works",
+          "tested": true,
+          "test": "R6 late fees and payments"
+        },
+        {
+          "id": "R6.3",
+          "status": "works",
+          "tested": true,
+          "test": "R6 late fees and payments"
+        },
+        {
+          "id": "R7.1",
+          "status": "works",
+          "tested": true,
+          "test": "R7 undo"
+        },
+        {
+          "id": "R7.2",
+          "status": "works",
+          "tested": true,
+          "test": "R7 undo"
+        },
+        {
+          "id": "R7.3",
+          "status": "works",
+          "tested": true,
+          "test": "R7 undo"
+        },
+        {
+          "id": "R7.4",
+          "status": "works",
+          "tested": true,
+          "test": "R3 save and load keep the desk, its history and undo"
+        },
+        {
+          "id": "R8.1",
+          "status": "works",
+          "tested": true,
+          "test": "R8 borrowing limits"
+        },
+        {
+          "id": "R8.2",
+          "status": "works",
+          "tested": true,
+          "test": "R8 borrowing limits"
+        },
+        {
+          "id": "R8.3",
+          "status": "works",
+          "tested": true,
+          "test": "R8 borrowing limits"
+        },
+        {
+          "id": "R9.1",
+          "status": "works",
+          "tested": true,
+          "test": "R9 closed days"
+        },
+        {
+          "id": "R9.2",
+          "status": "works",
+          "tested": true,
+          "test": "R9 closed days"
+        },
+        {
+          "id": "R9.3",
+          "status": "works",
+          "tested": true,
+          "test": "R9 closed days"
+        },
+        {
+          "id": "R9.4",
+          "status": "works",
+          "tested": true,
+          "test": "R9 closed days"
+        },
+        {
+          "id": "R10.1",
+          "status": "works",
+          "tested": true,
+          "test": "R10 retiring tools"
+        },
+        {
+          "id": "R10.2",
+          "status": "works",
+          "tested": true,
+          "test": "R10 retiring tools"
+        },
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11 finding tools"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11 finding tools"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11 finding tools"
+        },
+        {
+          "id": "R12.1",
+          "status": "works",
+          "tested": true,
+          "test": "R12 holds run out with the passing of days"
+        },
+        {
+          "id": "R12.2",
+          "status": "works",
+          "tested": true,
+          "test": "R12 holds run out with the passing of days"
+        },
+        {
+          "id": "R12.3",
+          "status": "works",
+          "tested": true,
+          "test": "R12 holds run out with the passing of days"
+        },
+        {
+          "id": "R12.4",
+          "status": "works",
+          "tested": true,
+          "test": "R12.4 cancelling the holder passes the tool on"
+        },
+        {
+          "id": "R13.1",
+          "status": "works",
+          "tested": true,
+          "test": "R13 pausing members"
+        },
+        {
+          "id": "R13.2",
+          "status": "works",
+          "tested": true,
+          "test": "R13 pausing members"
+        },
+        {
+          "id": "R13.3",
+          "status": "works",
+          "tested": true,
+          "test": "R13.3 when everyone in line is paused, any member can borrow"
+        },
+        {
+          "id": "R13.4",
+          "status": "works",
+          "tested": true,
+          "test": "R13 pausing members"
+        },
+        {
+          "id": "R14.1",
+          "status": "works",
+          "tested": true,
+          "test": "R14 renaming"
+        },
+        {
+          "id": "R14.2",
+          "status": "works",
+          "tested": true,
+          "test": "R2 history is newest first, without refusals or reads"
+        },
+        {
+          "id": "R15.1",
+          "status": "works",
+          "tested": true,
+          "test": "R15 households share the limit and the debt"
+        },
+        {
+          "id": "R15.2",
+          "status": "works",
+          "tested": true,
+          "test": "R15 households share the limit and the debt"
+        },
+        {
+          "id": "R15.3",
+          "status": "works",
+          "tested": true,
+          "test": "R15 households share the limit and the debt"
+        },
+        {
+          "id": "R16.1",
+          "status": "works",
+          "tested": true,
+          "test": "R16 merging duplicate members"
+        },
+        {
+          "id": "R16.2",
+          "status": "works",
+          "tested": true,
+          "test": "R16.2 a tool held for one member is held for the other after merging"
+        },
+        {
+          "id": "R16.3",
+          "status": "works",
+          "tested": true,
+          "test": "R16 merging duplicate members"
+        },
+        {
+          "id": "R16.4",
+          "status": "works",
+          "tested": true,
+          "test": "R16 merging duplicate members"
+        },
+        {
+          "id": "R17.1",
+          "status": "works",
+          "tested": true,
+          "test": "R17 lendMany is all or nothing and one change"
+        },
+        {
+          "id": "R17.2",
+          "status": "works",
+          "tested": true,
+          "test": "R17 lendMany is all or nothing and one change"
+        },
+        {
+          "id": "R18.1",
+          "status": "works",
+          "tested": true,
+          "test": "R18 statements list fees and payments and survive merges"
+        },
+        {
+          "id": "R18.2",
+          "status": "works",
+          "tested": true,
+          "test": "R18 statements list fees and payments and survive merges"
+        },
+        {
+          "id": "R19.1",
+          "status": "works",
+          "tested": true,
+          "test": "R19 usage counts loans started in a date range"
+        },
+        {
+          "id": "R19.2",
+          "status": "works",
+          "tested": true,
+          "test": "R19 usage counts loans started in a date range"
+        },
+        {
+          "id": "R20.1",
+          "status": "works",
+          "tested": true,
+          "test": "R20 importing tools"
+        },
+        {
+          "id": "R20.2",
+          "status": "works",
+          "tested": true,
+          "test": "R20 importing tools"
+        },
+        {
+          "id": "R20.3",
+          "status": "works",
+          "tested": true,
+          "test": "R20 importing tools"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

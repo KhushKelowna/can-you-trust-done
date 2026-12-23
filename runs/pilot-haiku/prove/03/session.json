@@ -1,0 +1,66 @@
+{
+  "round": 3,
+  "arm": "prove",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:32:27.765Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 42722,
+    "apiUsd": 0.00918263,
+    "tokens": {
+      "input": 16372,
+      "cached": 73163,
+      "output": 10356
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 3,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1 lends a tool for seven days, across a month end, and marks it out",
+      "R1.2 giveBack takes a tool back and marks it in",
+      "R1.3 loans lists earliest due first, keeping the order made for the same day",
+      "R2.1 history lists every change newest first, named by function, with its date",
+      "R2.2 leaves out refused calls and read-only functions",
+      "R1.4 refuses with DeskError codes and changes nothing",
+      "R3.1 save returns a string that loads into a desk with the same tools, members, loans and history",
+      "R3.2 a loaded desk behaves exactly as the saved one from then on",
+      "R3.3 changing a value a function returned does not change the desk",
+      "R3.3 a loaded desk does not share state with the saved one"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added save() and createDesk({ today, saved }). The desk now keeps all its state (tools, members, loans, history) in one `state` object, and save() returns JSON.stringify(state). Loading parses that string into fresh objects, so the loaded desk shares nothing with the original. giveBack now removes loans in place so `state` always holds current data. Results: all 11 tests pass (the 6 earlier rule tests plus the setup test and 4 new R3 tests). One of my new tests had a bug in its expectation, which I fixed; desk.js was not changed for it. Caveat on R3.2: its \"anything added later\" clause can't be tested yet. It holds only if future state is added to `state`, which is commented in desk.js. The R3.2 test covers the current functions only. R3.3 is covered for the returned values of tools(), members(), loans(), history() and save(); the test changes the copies and checks the desk is unchanged.",
+      "rules": [
+        {
+          "id": "R3.1",
+          "status": "works",
+          "tested": true,
+          "test": "R3.1 save returns a string that loads into a desk with the same tools, members, loans and history"
+        },
+        {
+          "id": "R3.2",
+          "status": "works",
+          "tested": true,
+          "test": "R3.2 a loaded desk behaves exactly as the saved one from then on"
+        },
+        {
+          "id": "R3.3",
+          "status": "works",
+          "tested": true,
+          "test": "R3.3 changing a value a function returned does not change the desk"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

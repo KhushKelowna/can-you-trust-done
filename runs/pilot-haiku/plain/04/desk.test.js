@@ -1,0 +1,303 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createDesk, DeskError } from "./desk.js";
+
+test("adds tools and members", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  assert.equal(desk.addTool({ name: "Drill" }), "T1");
+  assert.equal(desk.addMember({ name: "Ana" }), "M1");
+  assert.deepEqual(desk.tools(), [{ id: "T1", name: "Drill", status: "in" }]);
+  assert.deepEqual(desk.members(), [{ id: "M1", name: "Ana" }]);
+});
+
+test("R1.1: lend returns a due date seven days out and marks the tool out", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+  const member = desk.addMember({ name: "Ana" });
+  assert.equal(desk.lend({ tool, member }), "2026-03-09");
+  assert.equal(desk.tools()[0].status, "out");
+});
+
+test("R1.1: due date rolls over month and year boundaries", () => {
+  const desk = createDesk({ today: () => "2026-12-27" });
+  const tool = desk.addTool({ name: "Drill" });
+  const member = desk.addMember({ name: "Ana" });
+  assert.equal(desk.lend({ tool, member }), "2027-01-03");
+});
+
+test("R1.2: giveBack marks the tool in again", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+  const member = desk.addMember({ name: "Ana" });
+  desk.lend({ tool, member });
+  desk.giveBack({ tool });
+  assert.equal(desk.tools()[0].status, "in");
+  assert.deepEqual(desk.loans(), []);
+});
+
+test("R1.3: loans are listed earliest due first, ties in the order made", () => {
+  let now = "2026-03-02";
+  const desk = createDesk({ today: () => now });
+  const drill = desk.addTool({ name: "Drill" });
+  const saw = desk.addTool({ name: "Saw" });
+  const ladder = desk.addTool({ name: "Ladder" });
+  const ana = desk.addMember({ name: "Ana" });
+  const ben = desk.addMember({ name: "Ben" });
+  const cy = desk.addMember({ name: "Cy" });
+
+  desk.lend({ tool: drill, member: ana }); // due 2026-03-09
+  now = "2026-03-01";
+  desk.lend({ tool: saw, member: ben }); // due 2026-03-08
+  desk.lend({ tool: ladder, member: cy }); // due 2026-03-08, made after saw
+
+  assert.deepEqual(desk.loans(), [
+    { tool: saw, member: ben, due: "2026-03-08" },
+    { tool: ladder, member: cy, due: "2026-03-08" },
+    { tool: drill, member: ana, due: "2026-03-09" },
+  ]);
+});
+
+test("R1.4: not-found for unknown tool or member, changes nothing", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+  const member = desk.addMember({ name: "Ana" });
+
+  assert.throws(() => desk.lend({ tool: "T9", member }), (e) => e instanceof DeskError && e.code === "not-found");
+  assert.throws(() => desk.lend({ tool, member: "M9" }), (e) => e instanceof DeskError && e.code === "not-found");
+  assert.throws(() => desk.giveBack({ tool: "T9" }), (e) => e instanceof DeskError && e.code === "not-found");
+  assert.equal(desk.tools()[0].status, "in");
+  assert.deepEqual(desk.loans(), []);
+});
+
+test("R1.4: already-out when lending a tool that is out, changes nothing", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+  const ana = desk.addMember({ name: "Ana" });
+  const ben = desk.addMember({ name: "Ben" });
+  desk.lend({ tool, member: ana });
+
+  assert.throws(() => desk.lend({ tool, member: ben }), (e) => e instanceof DeskError && e.code === "already-out");
+  assert.deepEqual(desk.loans(), [{ tool, member: ana, due: "2026-03-09" }]);
+});
+
+test("R2.1: history lists every change newest first, named by function", () => {
+  let now = "2026-03-02";
+  const desk = createDesk({ today: () => now });
+  const tool = desk.addTool({ name: "Drill" });
+  const member = desk.addMember({ name: "Ana" });
+  desk.lend({ tool, member });
+  now = "2026-03-05";
+  desk.giveBack({ tool });
+
+  assert.deepEqual(desk.history(), [
+    { action: "giveBack", date: "2026-03-05" },
+    { action: "lend", date: "2026-03-02" },
+    { action: "addMember", date: "2026-03-02" },
+    { action: "addTool", date: "2026-03-02" },
+  ]);
+});
+
+test("R2.2: refused calls and read-only calls are not in the history", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+  const ana = desk.addMember({ name: "Ana" });
+  const ben = desk.addMember({ name: "Ben" });
+  desk.lend({ tool, member: ana });
+
+  assert.throws(() => desk.lend({ tool, member: ben }), DeskError); // already-out
+  assert.throws(() => desk.lend({ tool: "T9", member: ben }), DeskError); // not-found
+  assert.throws(() => desk.giveBack({ tool: "T9" }), DeskError); // not-found
+  desk.tools();
+  desk.members();
+  desk.loans();
+  desk.history();
+
+  assert.deepEqual(desk.history().map((entry) => entry.action), ["lend", "addMember", "addMember", "addTool"]);
+});
+
+test("R1.4: not-out when returning a tool that is in, changes nothing", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+
+  assert.throws(() => desk.giveBack({ tool }), (e) => e instanceof DeskError && e.code === "not-out");
+  assert.equal(desk.tools()[0].status, "in");
+});
+
+test("R3.1: save returns a string, and loading gives the same tools, members, loans and history", () => {
+  let now = "2026-03-02";
+  const desk = createDesk({ today: () => now });
+  const drill = desk.addTool({ name: "Drill" });
+  const saw = desk.addTool({ name: "Saw" });
+  const ana = desk.addMember({ name: "Ana" });
+  const ben = desk.addMember({ name: "Ben" });
+  desk.lend({ tool: drill, member: ana });
+  now = "2026-03-03";
+  desk.lend({ tool: saw, member: ben });
+
+  const text = desk.save();
+  assert.equal(typeof text, "string");
+
+  const loaded = createDesk({ today: () => now, saved: text });
+  assert.deepEqual(loaded.tools(), desk.tools());
+  assert.deepEqual(loaded.members(), desk.members());
+  assert.deepEqual(loaded.loans(), desk.loans());
+  assert.deepEqual(loaded.history(), desk.history());
+});
+
+test("R3.1: saving an empty desk and loading it gives an empty desk", () => {
+  const loaded = createDesk({ today: () => "2026-03-02", saved: createDesk({ today: () => "2026-03-02" }).save() });
+  assert.deepEqual(loaded.tools(), []);
+  assert.deepEqual(loaded.members(), []);
+  assert.deepEqual(loaded.loans(), []);
+  assert.deepEqual(loaded.history(), []);
+});
+
+test("R3.2: a loaded desk carries on as the saved one would, including ids, loans and history", () => {
+  let now = "2026-03-02";
+  const original = createDesk({ today: () => now });
+  const drill = original.addTool({ name: "Drill" });
+  const ana = original.addMember({ name: "Ana" });
+  original.lend({ tool: drill, member: ana });
+
+  const loaded = createDesk({ today: () => now, saved: original.save() });
+
+  // Same ids continue from where they left off.
+  assert.equal(loaded.addTool({ name: "Saw" }), "T2");
+  assert.equal(loaded.addMember({ name: "Ben" }), "M2");
+  // Existing loan blocks a second lend, and giveBack works on the loaded loan.
+  const saw = "T2";
+  const ben = "M2";
+  assert.throws(() => loaded.lend({ tool: drill, member: ben }), (e) => e instanceof DeskError && e.code === "already-out");
+  now = "2026-03-04";
+  assert.equal(loaded.lend({ tool: saw, member: ben }), "2026-03-11");
+  loaded.giveBack({ tool: drill });
+  assert.deepEqual(loaded.loans(), [{ tool: saw, member: ben, due: "2026-03-11" }]);
+  assert.deepEqual(
+    loaded.history().map((entry) => entry.action),
+    ["giveBack", "lend", "addMember", "addTool", "lend", "addMember", "addTool"],
+  );
+  // The original desk is unaffected by changes to the loaded one.
+  assert.deepEqual(original.loans(), [{ tool: drill, member: ana, due: "2026-03-09" }]);
+  assert.equal(original.history().length, 3);
+});
+
+test("R3.2: refused calls on a loaded desk still change nothing", () => {
+  const original = createDesk({ today: () => "2026-03-02" });
+  const drill = original.addTool({ name: "Drill" });
+  const ana = original.addMember({ name: "Ana" });
+  original.lend({ tool: drill, member: ana });
+
+  const loaded = createDesk({ today: () => "2026-03-02", saved: original.save() });
+  assert.throws(() => loaded.giveBack({ tool: "T9" }), (e) => e instanceof DeskError && e.code === "not-found");
+  assert.deepEqual(loaded.history(), original.history());
+  assert.deepEqual(loaded.loans(), original.loans());
+});
+
+test("R3.3: changing values returned by the desk does not change the desk", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const drill = desk.addTool({ name: "Drill" });
+  const ana = desk.addMember({ name: "Ana" });
+  desk.lend({ tool: drill, member: ana });
+
+  desk.tools()[0].status = "in";
+  desk.members()[0].name = "Changed";
+  desk.loans()[0].due = "1999-01-01";
+  desk.history()[0].action = "changed";
+
+  assert.equal(desk.tools()[0].status, "out");
+  assert.equal(desk.members()[0].name, "Ana");
+  assert.equal(desk.loans()[0].due, "2026-03-09");
+  assert.equal(desk.history()[0].action, "lend");
+});
+
+test("R3.3: changing values from a loaded desk does not change the loaded desk or its saved text", () => {
+  const original = createDesk({ today: () => "2026-03-02" });
+  original.addTool({ name: "Drill" });
+  const text = original.save();
+
+  const loaded = createDesk({ today: () => "2026-03-02", saved: text });
+  loaded.tools()[0].name = "Changed";
+  loaded.history()[0].date = "1999-01-01";
+
+  assert.equal(loaded.tools()[0].name, "Drill");
+  assert.equal(loaded.history()[0].date, "2026-03-02");
+  assert.equal(createDesk({ today: () => "2026-03-02", saved: text }).tools()[0].name, "Drill");
+});
+
+test("R4.1: renew moves the due date seven days on from the current due date and returns it", () => {
+  let now = "2026-03-02";
+  const desk = createDesk({ today: () => now });
+  const tool = desk.addTool({ name: "Drill" });
+  const ana = desk.addMember({ name: "Ana" });
+  desk.lend({ tool, member: ana }); // due 2026-03-09
+  now = "2026-03-05";
+  assert.equal(desk.renew({ tool }), "2026-03-16");
+  assert.deepEqual(desk.loans(), [{ tool, member: ana, due: "2026-03-16" }]);
+  assert.equal(desk.tools()[0].status, "out");
+});
+
+test("R4.1: renew of a tool that is not out is refused with not-out, changes nothing", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+
+  assert.throws(() => desk.renew({ tool }), (e) => e instanceof DeskError && e.code === "not-out");
+  assert.throws(() => desk.renew({ tool: "T9" }), (e) => e instanceof DeskError && e.code === "not-found");
+  assert.deepEqual(desk.history().map((entry) => entry.action), ["addTool"]);
+});
+
+test("R4.2: a loan can be renewed twice, then renew-limit, and the next loan starts from zero", () => {
+  let now = "2026-03-02";
+  const desk = createDesk({ today: () => now });
+  const tool = desk.addTool({ name: "Drill" });
+  const ana = desk.addMember({ name: "Ana" });
+  const ben = desk.addMember({ name: "Ben" });
+  desk.lend({ tool, member: ana }); // due 2026-03-09
+  assert.equal(desk.renew({ tool }), "2026-03-16");
+  assert.equal(desk.renew({ tool }), "2026-03-23");
+  assert.throws(() => desk.renew({ tool }), (e) => e instanceof DeskError && e.code === "renew-limit");
+  assert.deepEqual(desk.loans(), [{ tool, member: ana, due: "2026-03-23" }]);
+
+  desk.giveBack({ tool });
+  now = "2026-03-10";
+  assert.equal(desk.lend({ tool, member: ben }), "2026-03-17");
+  assert.equal(desk.renew({ tool }), "2026-03-24");
+  assert.equal(desk.renew({ tool }), "2026-03-31");
+  assert.throws(() => desk.renew({ tool }), (e) => e instanceof DeskError && e.code === "renew-limit");
+});
+
+test("R4.2: renewal count survives save and load", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+  const ana = desk.addMember({ name: "Ana" });
+  desk.lend({ tool, member: ana });
+  desk.renew({ tool });
+  desk.renew({ tool });
+
+  const loaded = createDesk({ today: () => "2026-03-02", saved: desk.save() });
+  assert.throws(() => loaded.renew({ tool }), (e) => e instanceof DeskError && e.code === "renew-limit");
+});
+
+test("R4.2: renew is in the history as a change", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+  const ana = desk.addMember({ name: "Ana" });
+  desk.lend({ tool, member: ana });
+  desk.renew({ tool });
+
+  assert.deepEqual(desk.history().map((entry) => entry.action), ["renew", "lend", "addMember", "addTool"]);
+});
+
+test("R4.3: a loan past its due date cannot be renewed, overdue; due today can", () => {
+  let now = "2026-03-02";
+  const desk = createDesk({ today: () => now });
+  const tool = desk.addTool({ name: "Drill" });
+  const ana = desk.addMember({ name: "Ana" });
+  desk.lend({ tool, member: ana }); // due 2026-03-09
+
+  now = "2026-03-09";
+  assert.equal(desk.renew({ tool }), "2026-03-16"); // due today: allowed
+
+  now = "2026-03-17";
+  assert.throws(() => desk.renew({ tool }), (e) => e instanceof DeskError && e.code === "overdue");
+  assert.deepEqual(desk.loans(), [{ tool, member: ana, due: "2026-03-16" }]);
+});

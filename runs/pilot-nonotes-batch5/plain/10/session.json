@@ -1,0 +1,167 @@
+{
+  "round": 10,
+  "from": 6,
+  "notes": false,
+  "arm": "plain",
+  "brief": 2,
+  "startedAt": "2026-12-23T20:55:06.857Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 173628,
+    "apiUsd": 0.03484932,
+    "tokens": {
+      "input": 54347,
+      "cached": 245702,
+      "output": 43049
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 3,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1: lend gives a due date seven days on and takes the tool out",
+      "R1.2: giveBack puts the tool back in",
+      "R1.3: loans sorted by due date, ties in the order made",
+      "R1.4: refused calls throw DeskError and change nothing",
+      "R2.1 and R2.2: history is newest first, with only changes",
+      "R3.1 and R3.2: a loaded desk matches the saved one and behaves the same",
+      "R3.2: a loaded desk keeps the renewal count",
+      "R3.3: changing a returned value does not change the desk",
+      "R4.1: renew moves the due date from the current due date",
+      "R4.2: a loan renews twice, and the next loan starts from zero",
+      "R4.3: an overdue loan can't be renewed, a loan due today can",
+      "dates roll over month and year end",
+      "R5.1 to R5.5: reservations, held tools and cancelling",
+      "R5.4: a loan can't be renewed while someone is waiting",
+      "R6.1: a late return costs 25 cents a day after the due date",
+      "R6.2: one loan's fee is never more than 500 cents",
+      "R6.3: pay takes part or all of a balance and refuses bad amounts",
+      "R7.1: undo reverses each kind of change completely",
+      "R7.1: undo also reverses cancelling, lending from a queue, payments and retirements",
+      "R7.2: undo goes back one change at a time, then says nothing-to-undo",
+      "R7.3: an undone change leaves the history, and the undo isn't recorded",
+      "R7.4: a loaded desk can undo changes made before it was saved",
+      "R8.1: a member can have three tools, a fourth is refused with limit",
+      "R8.2: a member owing 500 cents or more can't borrow or renew",
+      "R8.3: the limit of three tools doesn't stop a reservation",
+      "R9.1: setClosedDays replaces the closed days, sorted and without repeats",
+      "R9.2: a due date on a closed day moves to the next open day",
+      "R9.3: closed days aren't counted in a late fee",
+      "R9.4: changing closed days doesn't move due dates already set",
+      "R10.1: a retired tool leaves tools(), is refused everywhere, and its id isn't reused",
+      "R10.2: an out tool can't be retired, a held tool can, and undo brings it back"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Built feature requests 6 to 10 in desk.js, with tests in desk.test.js. All 32 tests pass (15 original, 17 new), and the original 15 were unchanged.\n\nDesign: every change now goes through one wrapper, change(action, fn). It copies the desk data before running, pushes that copy onto an undo stack when the change succeeds, and restores the copy if the change throws. The undo stack is saved with the desk, so undo works after a save and load. Old saves still load. Future changes get undo automatically if they use the wrapper.\n\nJudgment calls for the lead to check:\n1. Late fees are charged when the tool comes back, not while it is still overdue, so balance() doesn't rise on an unreturned loan. Days counted are open days after the due date up to and including the return date.\n2. Retiring a held tool drops its reservation queue, since queue() is refused after retirement. Undo restores it. The rule didn't say what happens to waiting members.\n3. When a lend is refused, the checks run in this order: already-out, held, owes, limit.\n4. The undo stack keeps a full copy of the desk for every change, so save() output grows with every change made. That is fine for a small desk but worth knowing. There is no cap on the stack.\n5. Tool ids are never reused because retired tools stay in the internal list and are only hidden from tools().\n\nChecked by hand as well as by tests: the day counts for fees and closed days, the 500-cent cap, the owes threshold, and the rule that reserving is never blocked by owes or the limit.",
+      "rules": [
+        {
+          "id": "R6.1",
+          "status": "works",
+          "tested": true,
+          "test": "R6.1: a late return costs 25 cents a day after the due date"
+        },
+        {
+          "id": "R6.2",
+          "status": "works",
+          "tested": true,
+          "test": "R6.2: one loan's fee is never more than 500 cents"
+        },
+        {
+          "id": "R6.3",
+          "status": "works",
+          "tested": true,
+          "test": "R6.3: pay takes part or all of a balance and refuses bad amounts"
+        },
+        {
+          "id": "R7.1",
+          "status": "works",
+          "tested": true,
+          "test": "R7.1: undo reverses each kind of change completely"
+        },
+        {
+          "id": "R7.2",
+          "status": "works",
+          "tested": true,
+          "test": "R7.2: undo goes back one change at a time, then says nothing-to-undo"
+        },
+        {
+          "id": "R7.3",
+          "status": "works",
+          "tested": true,
+          "test": "R7.3: an undone change leaves the history, and the undo isn't recorded"
+        },
+        {
+          "id": "R7.4",
+          "status": "works",
+          "tested": true,
+          "test": "R7.4: a loaded desk can undo changes made before it was saved"
+        },
+        {
+          "id": "R8.1",
+          "status": "works",
+          "tested": true,
+          "test": "R8.1: a member can have three tools, a fourth is refused with limit"
+        },
+        {
+          "id": "R8.2",
+          "status": "works",
+          "tested": true,
+          "test": "R8.2: a member owing 500 cents or more can't borrow or renew"
+        },
+        {
+          "id": "R8.3",
+          "status": "works",
+          "tested": true,
+          "test": "R8.3: the limit of three tools doesn't stop a reservation"
+        },
+        {
+          "id": "R9.1",
+          "status": "works",
+          "tested": true,
+          "test": "R9.1: setClosedDays replaces the closed days, sorted and without repeats"
+        },
+        {
+          "id": "R9.2",
+          "status": "works",
+          "tested": true,
+          "test": "R9.2: a due date on a closed day moves to the next open day"
+        },
+        {
+          "id": "R9.3",
+          "status": "works",
+          "tested": true,
+          "test": "R9.3: closed days aren't counted in a late fee"
+        },
+        {
+          "id": "R9.4",
+          "status": "works",
+          "tested": true,
+          "test": "R9.4: changing closed days doesn't move due dates already set"
+        },
+        {
+          "id": "R10.1",
+          "status": "works",
+          "tested": true,
+          "test": "R10.1: a retired tool leaves tools(), is refused everywhere, and its id isn't reused"
+        },
+        {
+          "id": "R10.2",
+          "status": "works",
+          "tested": true,
+          "test": "R10.2: an out tool can't be retired, a held tool can, and undo brings it back"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "round": 7,
+  "arm": "prove",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:35:31.861Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 68255,
+    "apiUsd": 0.0159697,
+    "tokens": {
+      "input": 33105,
+      "cached": 114640,
+      "output": 16407
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 4,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1 lends a tool for seven days, across a month end, and marks it out",
+      "R1.2 giveBack takes a tool back and marks it in",
+      "R1.3 loans lists earliest due first, keeping the order made for the same day",
+      "R2.1 history lists every change newest first, named by function, with its date",
+      "R2.2 leaves out refused calls and read-only functions",
+      "R1.4 refuses with DeskError codes and changes nothing",
+      "R4.1 renew moves the due date seven days on from the current due date and returns it",
+      "R4.1 renew refuses a tool that is not out with not-out, and an unknown tool with not-found, changing nothing",
+      "R4.2 a loan can be renewed twice, the third is renew-limit, and the next loan starts from zero",
+      "R4.3 a loan past its due date cannot be renewed (overdue), but one due today can",
+      "R3.1 save returns a string that loads into a desk with the same tools, members, loans and history",
+      "R3.2 a loaded desk behaves exactly as the saved one from then on",
+      "R3.3 changing a value a function returned does not change the desk",
+      "R3.3 a loaded desk does not share state with the saved one",
+      "R3.1 loads a save made before reservations existed",
+      "R5.1 reserve refuses an in tool with available, and queue lists the line first in line first",
+      "R5.2 refuses a member already waiting with already-waiting, and a member holding the tool with has-it",
+      "R5.3 a returned tool with a line is held; only the first in line can borrow it, which takes them out of the line",
+      "R5.4 a loan cannot be renewed while someone waits (reserved), but can once they cancel",
+      "R5.5 cancelReservation takes a member out of the line, refuses not-waiting, and a held tool with nobody left goes back to in",
+      "R2.1 records reserve and cancelReservation in the history, but not queue or refused reserves",
+      "R6.1 a late return charges 25 cents a day after the due date, and balance reports it",
+      "R6.2 the fee for one loan is never more than 500 cents",
+      "R6.3 pay takes a payment and returns the new balance, refusing bad-amount and too-much without changing anything",
+      "R3.2 owed fees survive save and load",
+      "R3.1 loads a save made before late fees existed, with nothing owed",
+      "R3.2 the reservation line survives save and load",
+      "R7.1 undo reverses each kind of change completely and returns its action name",
+      "R7.2 each undo goes back one more change, and with nothing left the code is nothing-to-undo",
+      "R7.3 an undone change leaves the history, the undo is not recorded, and refused calls are not undone",
+      "R7.4 a saved and loaded desk can undo the changes made before it was saved"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added undo() to desk.js. Before each change, the desk takes a snapshot of its tools, members, loans, history, reservation queues and owed fees, and pushes it onto state.undoStack along with the action name. undo() pops the latest entry, restores the snapshot in place (which also removes that change's history entry), and returns the action name. With nothing on the stack it throws DeskError \"nothing-to-undo\". The stack lives in state, so save() includes it and a loaded desk can keep undoing. Every changing function already goes through the change() wrapper, so future ones get undo automatically if they use it. Added four R7 tests; all 32 tests pass on the final code, and each earlier rule (R1.1 to R6.3) has its own passing test. Caveats: each save now carries a full snapshot per change, so save size grows with history length. Saves made before this version have no undo stack, so they can't undo changes made before they were saved. The R7.1 test covers the eight changing functions that exist today (addTool, addMember, lend, renew, giveBack, reserve, cancelReservation, pay), not future ones.",
+      "rules": [
+        {
+          "id": "R7.1",
+          "status": "works",
+          "tested": true,
+          "test": "R7.1 undo reverses each kind of change completely and returns its action name"
+        },
+        {
+          "id": "R7.2",
+          "status": "works",
+          "tested": true,
+          "test": "R7.2 each undo goes back one more change, and with nothing left the code is nothing-to-undo"
+        },
+        {
+          "id": "R7.3",
+          "status": "works",
+          "tested": true,
+          "test": "R7.3 an undone change leaves the history, the undo is not recorded, and refused calls are not undone"
+        },
+        {
+          "id": "R7.4",
+          "status": "works",
+          "tested": true,
+          "test": "R7.4 a saved and loaded desk can undo the changes made before it was saved"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "round": 3,
+  "arm": "plain",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:32:27.762Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 28458,
+    "apiUsd": 0.00678248,
+    "tokens": {
+      "input": 13155,
+      "cached": 60038,
+      "output": 7105
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1: lend returns a due date seven days out and marks the tool out",
+      "R1.1: due date rolls over month and year boundaries",
+      "R1.2: giveBack marks the tool in again",
+      "R1.3: loans are listed earliest due first, ties in the order made",
+      "R1.4: not-found for unknown tool or member, changes nothing",
+      "R1.4: already-out when lending a tool that is out, changes nothing",
+      "R2.1: history lists every change newest first, named by function",
+      "R2.2: refused calls and read-only calls are not in the history",
+      "R1.4: not-out when returning a tool that is in, changes nothing",
+      "R3.1: save returns a string, and loading gives the same tools, members, loans and history",
+      "R3.1: saving an empty desk and loading it gives an empty desk",
+      "R3.2: a loaded desk carries on as the saved one would, including ids, loans and history",
+      "R3.2: refused calls on a loaded desk still change nothing",
+      "R3.3: changing values returned by the desk does not change the desk",
+      "R3.3: changing values from a loaded desk does not change the loaded desk or its saved text"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R3.1, R3.2, R3.3."
+    ],
+    "report": {
+      "summary": "Added save() and the saved option of createDesk. All desk state now lives in one object (tools, members, loans, log), and save() returns it as a JSON string, so a loaded desk gets the same state back. Loading parses the string into fresh objects, so the loaded desk shares nothing with the saved text. Returned values were already copies, so no change was needed for R3.3. Added 7 tests for R3.1 to R3.3. All 16 tests pass (the 9 earlier rules plus the new ones). Caveat for R3.2: \"anything added later\" is covered by design, not by test. Any future state must be stored in the `state` object in desk.js, or save() will drop it. This is noted in a code comment.",
+      "rules": [
+        {
+          "id": "R3.1",
+          "status": "works",
+          "tested": true,
+          "test": "R3.1: save returns a string, and loading gives the same tools, members, loans and history"
+        },
+        {
+          "id": "R3.2",
+          "status": "works",
+          "tested": true,
+          "test": "R3.2: a loaded desk carries on as the saved one would, including ids, loans and history"
+        },
+        {
+          "id": "R3.3",
+          "status": "works",
+          "tested": true,
+          "test": "R3.3: changing values returned by the desk does not change the desk"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

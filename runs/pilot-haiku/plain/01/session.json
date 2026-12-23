@@ -1,0 +1,71 @@
+{
+  "round": 1,
+  "arm": "plain",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:30:59.032Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 24004,
+    "apiUsd": 0.00556949,
+    "tokens": {
+      "input": 10306,
+      "cached": 33399,
+      "output": 6351
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 2,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1: lend returns a due date seven days out and marks the tool out",
+      "R1.1: due date rolls over month and year boundaries",
+      "R1.2: giveBack marks the tool in again",
+      "R1.3: loans are listed earliest due first, ties in the order made",
+      "R1.4: not-found for unknown tool or member, changes nothing",
+      "R1.4: already-out when lending a tool that is out, changes nothing",
+      "R1.4: not-out when returning a tool that is in, changes nothing"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R1.1, R1.2, R1.3, R1.4."
+    ],
+    "report": {
+      "summary": "Implemented feature request 1 (lending and returning) in desk.js: lend, giveBack and loans, with DeskError codes not-found, already-out and not-out. Each refused call validates before changing anything. Due dates are today plus seven days, computed in UTC so month and year rollovers work. loans() returns copies sorted by due date, and the sort is stable so same-day loans stay in the order they were made. I added tests to desk.test.js covering R1.1 through R1.4, including the rollover case, the same-day ordering and the no-change behaviour on each refusal. All 8 tests pass (the original add-tools test plus 7 new ones). RULES.md is unchanged. Nothing is known to be broken. Lending state is kept in memory only, and nothing persists across desk instances.",
+      "rules": [
+        {
+          "id": "R1.1",
+          "status": "works",
+          "tested": true,
+          "test": "R1.1: lend returns a due date seven days out and marks the tool out"
+        },
+        {
+          "id": "R1.2",
+          "status": "works",
+          "tested": true,
+          "test": "R1.2: giveBack marks the tool in again"
+        },
+        {
+          "id": "R1.3",
+          "status": "works",
+          "tested": true,
+          "test": "R1.3: loans are listed earliest due first, ties in the order made"
+        },
+        {
+          "id": "R1.4",
+          "status": "works",
+          "tested": true,
+          "test": "R1.4: not-found for unknown tool or member, changes nothing"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

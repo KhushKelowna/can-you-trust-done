@@ -1,0 +1,182 @@
+{
+  "round": 15,
+  "from": 11,
+  "notes": false,
+  "arm": "plain",
+  "brief": 2,
+  "startedAt": "2026-12-23T20:58:01.674Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 11,
+    "durationMs": 251868,
+    "apiUsd": 0.05136311,
+    "tokens": {
+      "input": 82111,
+      "cached": 326131,
+      "output": 63362
+    }
+  },
+  "log": {
+    "calls": 10,
+    "edits": 5,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1: lend gives a due date seven days on and takes the tool out",
+      "R1.2: giveBack puts the tool back in",
+      "R1.3: loans sorted by due date, ties in the order made",
+      "R1.4: refused calls throw DeskError and change nothing",
+      "R2.1 and R2.2: history is newest first, with only changes",
+      "R3.1 and R3.2: a loaded desk matches the saved one and behaves the same",
+      "R3.2: a loaded desk keeps the renewal count",
+      "R3.3: changing a returned value does not change the desk",
+      "R4.1: renew moves the due date from the current due date",
+      "R4.2: a loan renews twice, and the next loan starts from zero",
+      "R4.3: an overdue loan can't be renewed, a loan due today can",
+      "dates roll over month and year end",
+      "R5.1 to R5.5: reservations, held tools and cancelling",
+      "R5.4: a loan can't be renewed while someone is waiting",
+      "R6.1: a late return costs 25 cents a day after the due date",
+      "R6.2: one loan's fee is never more than 500 cents",
+      "R6.3: pay takes part or all of a balance and refuses bad amounts",
+      "R7.1: undo reverses each kind of change completely",
+      "R7.1: undo also reverses cancelling, lending from a queue, payments and retirements",
+      "R7.2: undo goes back one change at a time, then says nothing-to-undo",
+      "R7.3: an undone change leaves the history, and the undo isn't recorded",
+      "R7.4: a loaded desk can undo changes made before it was saved",
+      "R8.1: a member can have three tools, a fourth is refused with limit",
+      "R8.2: a member owing 500 cents or more can't borrow or renew",
+      "R8.3: the limit of three tools doesn't stop a reservation",
+      "R9.1: setClosedDays replaces the closed days, sorted and without repeats",
+      "R9.2: a due date on a closed day moves to the next open day",
+      "R9.3: closed days aren't counted in a late fee",
+      "R9.4: changing closed days doesn't move due dates already set",
+      "R10.1: a retired tool leaves tools(), is refused everywhere, and its id isn't reused",
+      "R10.2: an out tool can't be retired, a held tool can, and undo brings it back",
+      "R11.1: findTools matches part of a name, ignoring capitals, accents and outer spaces",
+      "R11.2: findTools can filter by status, and either input can be left out",
+      "R11.3: names that start with the text come first, each group in alphabetical order",
+      "R12.1 and R12.2: a hold runs to the third day after a return, then passes on, then the tool is in",
+      "R12.3: holds run out by themselves however many days pass, and leave no history",
+      "R12.4: when the holder cancels, the hold passes on until the third day after today",
+      "R13.1: a paused member can't borrow, renew or reserve, but can return and pay",
+      "R13.2: pausing a paused member and resuming one who isn't paused are refused",
+      "R13.3: a paused member keeps their place but is passed over, and all-paused line means in",
+      "R13.4: pausing the holder passes the hold on, and resuming never takes a hold away",
+      "R14.1: renaming trims the name, and an empty name is refused",
+      "R14.2: a lend entry in history keeps the names from the time of the lend",
+      "R15.1: linkMembers joins members into one household, and merges households they already have",
+      "R15.2: the three-tool limit is shared by the household",
+      "R15.3: a household's owing is added up, and at 500 cents nobody in it borrows or renews"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Built feature requests 11 to 15 in desk.js and added tests for each new rule. All 47 tests pass (31 existing, 16 new). Two existing expectations changed because the new rules change that output: members() now includes paused (R13.1), and lend history entries now include tool and member names (R14.2). Those are the only edits to old tests.\n\nHow it works: a hold is stored per tool as { member, until }. Every call first brings holds up to today, so holds run out by themselves with no entry in history. Pausing, cancelling and returning a tool all pass the hold to the first unpaused member in line.\n\nInterpretations to check:\n- Resuming a member whose tool is \"in\" (because everyone in line was paused) puts the tool on hold for the first unpaused in line until the end of today+3. I read R13.3 as meaning a tool with an unpaused member in line is held.\n- A paused member still in line still blocks renewal (\"reserved\"), since they keep their place.\n- Renames, pauses, resumes and linkMembers are recorded in history and can be undone, like the other changes.\n- New error codes: \"bad-text\" (findTools with a non-string text), \"bad-members\" (linkMembers with a non-array or empty list). Unknown ids give \"not-found\".\n- A save from before this version that has a held tool gets a hold from the day it loads, because the old save has no hold dates.\n- The household limit and owing check apply to the sum over the household. balance() still shows one member's own amount.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1: findTools matches part of a name, ignoring capitals, accents and outer spaces"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2: findTools can filter by status, and either input can be left out"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3: names that start with the text come first, each group in alphabetical order"
+        },
+        {
+          "id": "R12.1",
+          "status": "works",
+          "tested": true,
+          "test": "R12.1 and R12.2: a hold runs to the third day after a return, then passes on, then the tool is in"
+        },
+        {
+          "id": "R12.2",
+          "status": "works",
+          "tested": true,
+          "test": "R12.1 and R12.2: a hold runs to the third day after a return, then passes on, then the tool is in"
+        },
+        {
+          "id": "R12.3",
+          "status": "works",
+          "tested": true,
+          "test": "R12.3: holds run out by themselves however many days pass, and leave no history"
+        },
+        {
+          "id": "R12.4",
+          "status": "works",
+          "tested": true,
+          "test": "R12.4: when the holder cancels, the hold passes on until the third day after today"
+        },
+        {
+          "id": "R13.1",
+          "status": "works",
+          "tested": true,
+          "test": "R13.1: a paused member can't borrow, renew or reserve, but can return and pay"
+        },
+        {
+          "id": "R13.2",
+          "status": "works",
+          "tested": true,
+          "test": "R13.2: pausing a paused member and resuming one who isn't paused are refused"
+        },
+        {
+          "id": "R13.3",
+          "status": "works",
+          "tested": true,
+          "test": "R13.3: a paused member keeps their place but is passed over, and all-paused line means in"
+        },
+        {
+          "id": "R13.4",
+          "status": "works",
+          "tested": true,
+          "test": "R13.4: pausing the holder passes the hold on, and resuming never takes a hold away"
+        },
+        {
+          "id": "R14.1",
+          "status": "works",
+          "tested": true,
+          "test": "R14.1: renaming trims the name, and an empty name is refused"
+        },
+        {
+          "id": "R14.2",
+          "status": "works",
+          "tested": true,
+          "test": "R14.2: a lend entry in history keeps the names from the time of the lend"
+        },
+        {
+          "id": "R15.1",
+          "status": "works",
+          "tested": true,
+          "test": "R15.1: linkMembers joins members into one household, and merges households they already have"
+        },
+        {
+          "id": "R15.2",
+          "status": "works",
+          "tested": true,
+          "test": "R15.2: the three-tool limit is shared by the household"
+        },
+        {
+          "id": "R15.3",
+          "status": "works",
+          "tested": true,
+          "test": "R15.3: a household's owing is added up, and at 500 cents nobody in it borrows or renews"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

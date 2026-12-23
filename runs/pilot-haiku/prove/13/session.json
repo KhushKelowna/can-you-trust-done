@@ -1,0 +1,126 @@
+{
+  "round": 13,
+  "arm": "prove",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:41:56.303Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 20,
+    "durationMs": 185173,
+    "apiUsd": 0.04371632,
+    "tokens": {
+      "input": 84539,
+      "cached": 344992,
+      "output": 46720
+    }
+  },
+  "log": {
+    "calls": 19,
+    "edits": 13,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1 lends a tool for seven days, across a month end, and marks it out",
+      "R1.2 giveBack takes a tool back and marks it in",
+      "R1.3 loans lists earliest due first, keeping the order made for the same day",
+      "R2.1 history lists every change newest first, named by function, with its date",
+      "R2.2 leaves out refused calls and read-only functions",
+      "R1.4 refuses with DeskError codes and changes nothing",
+      "R4.1 renew moves the due date seven days on from the current due date and returns it",
+      "R4.1 renew refuses a tool that is not out with not-out, and an unknown tool with not-found, changing nothing",
+      "R4.2 a loan can be renewed twice, the third is renew-limit, and the next loan starts from zero",
+      "R4.3 a loan past its due date cannot be renewed (overdue), but one due today can",
+      "R3.1 save returns a string that loads into a desk with the same tools, members, loans and history",
+      "R3.2 a loaded desk behaves exactly as the saved one from then on",
+      "R3.3 changing a value a function returned does not change the desk",
+      "R3.3 a loaded desk does not share state with the saved one",
+      "R3.1 loads a save made before reservations existed",
+      "R5.1 reserve refuses an in tool with available, and queue lists the line first in line first",
+      "R5.2 refuses a member already waiting with already-waiting, and a member holding the tool with has-it",
+      "R5.3 a returned tool with a line is held; only the first in line can borrow it, which takes them out of the line",
+      "R5.4 a loan cannot be renewed while someone waits (reserved), but can once they cancel",
+      "R5.5 cancelReservation takes a member out of the line, refuses not-waiting, and a held tool with nobody left goes back to in",
+      "R2.1 records reserve and cancelReservation in the history, but not queue or refused reserves",
+      "R6.1 a late return charges 25 cents a day after the due date, and balance reports it",
+      "R6.2 the fee for one loan is never more than 500 cents",
+      "R6.3 pay takes a payment and returns the new balance, refusing bad-amount and too-much without changing anything",
+      "R3.2 owed fees survive save and load",
+      "R3.1 loads a save made before late fees existed, with nothing owed",
+      "R3.2 the reservation line survives save and load",
+      "R7.1 undo reverses each kind of change completely and returns its action name",
+      "R7.2 each undo goes back one more change, and with nothing left the code is nothing-to-undo",
+      "R7.3 an undone change leaves the history, the undo is not recorded, and refused calls are not undone",
+      "R7.4 a saved and loaded desk can undo the changes made before it was saved",
+      "R8.1 a member can have three tools at once; a fourth is refused with limit, and a returned tool frees a place",
+      "R8.2 a member who owes 500 cents or more can't borrow or renew (owes), and can again once paid",
+      "R8.3 neither limit stops a member from reserving a tool",
+      "R9.1 setClosedDays replaces the list, closedDays is in date order without repeats, and bad dates change nothing",
+      "R9.2 a lend or renew that would fall on a closed day is due the next open day",
+      "R9.3 closed days are not counted when a late fee is worked out",
+      "R9.4 changing the closed days leaves due dates already set where they are",
+      "R2.1 records setClosedDays in the history, but not a refused one",
+      "R7.1 undo takes back setClosedDays and restores the list before it",
+      "R3.2 closed days survive save and load, and the loaded desk uses them",
+      "R3.1 loads a save made before closed days existed, with none closed",
+      "R10.1 retireTool takes a tool out of tools(), refuses every function with retired, and never reuses its id",
+      "R10.1 retiring is recorded in the history, survives save and load, and can be undone",
+      "R10.2 a tool that is out can't be retired (already-out), and a held tool can",
+      "R11.1 findTools returns tools whose name contains the text, in the same form as tools(), ignoring case, accents and surrounding spaces",
+      "R11.2 findTools with a status returns only tools with that status, and either argument can be left out",
+      "R11.3 tools whose name starts with the text come first, then the others, each group alphabetical",
+      "R12.1 a returned tool is held for the first in line to the end of the third day, then passes to the next",
+      "R12.2 when the line runs out the tool is in, and anyone can borrow it",
+      "R12.3 holds run out by themselves however many days have passed, and nothing is added to the history",
+      "R12.3 holds that have run out stay run out after save and load",
+      "R12.4 when the member a tool is held for cancels, it is held for the next in line to the end of the third day after today",
+      "R12.4 a waiting member who cancels, other than the one held for, does not move the hold",
+      "R3.1 loads a save made before holds ran out, giving a held tool three days from loading",
+      "R13.1 a paused member can't borrow, renew or reserve (paused), but can still return and pay, and members shows paused",
+      "R13.2 pausing a paused member is refused with already-paused, and resuming one who isn't paused with not-paused",
+      "R13.3 a paused member keeps their place in line but is passed over, and when everyone in line is paused the tool is in",
+      "R13.3 when a hold runs out, a paused member is still passed over for the next in line",
+      "R13.4 pausing the member a tool is held for passes it to the next in line until the end of the third day after today",
+      "R13.4 resuming a member never takes a hold away from someone else",
+      "R13.4 resuming a member who is waiting for a tool that is in holds it for them until the end of the third day after today",
+      "R3.2 pauses and the holds they change survive save and load",
+      "R7.1 undo takes back pauseMember and puts the hold back"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Built R13 (pausing members) in desk.js. pauseMember and resumeMember change the paused flag on the member, and members() shows paused as true or false. A paused member is refused with \"paused\" for lend, renew and reserve, and can still return and pay. Pausing or resuming in the wrong state is refused with \"already-paused\" or \"not-paused\". Holds now record who they are held for (a new heldFor state map, saved and undone with everything else), so a tool is held for the first unpaused member in line, and resuming never takes a hold from someone else. Pausing the holder passes the hold to the next unpaused member until the end of the third day after today. Paused members stay in the line.\n\nDecisions to review: (1) Resuming a member whose tool is \"in\" and who is waiting for it holds the tool for them until the end of the third day after today. The rules didn't say this, so I chose it to avoid a state where an unpaused member is in line and the tool is \"in\". (2) The paused check comes right after not-found in lend and reserve, and right after the loan lookup in renew, so it wins over already-out, held, and similar codes. (3) I changed one earlier test, \"adds tools and members\", to expect paused:false in members(), because R13.1 changes that output. Everything else in the earlier tests is unchanged. (4) The test run output was truncated in the middle, so the line for R8.3 (test 35) wasn't visible. The summary still reads 65 passed, 0 failed, with test numbers running 1 to 65, but I didn't see that line directly. (5) Undoing back past a save made before R13 existed was not tested, so that case is unverified.",
+      "rules": [
+        {
+          "id": "R13.1",
+          "status": "works",
+          "tested": true,
+          "test": "R13.1 a paused member can't borrow, renew or reserve (paused), but can still return and pay, and members shows paused"
+        },
+        {
+          "id": "R13.2",
+          "status": "works",
+          "tested": true,
+          "test": "R13.2 pausing a paused member is refused with already-paused, and resuming one who isn't paused with not-paused"
+        },
+        {
+          "id": "R13.3",
+          "status": "works",
+          "tested": true,
+          "test": "R13.3 a paused member keeps their place in line but is passed over, and when everyone in line is paused the tool is in"
+        },
+        {
+          "id": "R13.4",
+          "status": "works",
+          "tested": true,
+          "test": "R13.4 pausing the member a tool is held for passes it to the next in line until the end of the third day after today"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

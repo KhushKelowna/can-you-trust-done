@@ -1,0 +1,70 @@
+{
+  "round": 4,
+  "arm": "prove",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:33:11.770Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 29082,
+    "apiUsd": 0.0070493199999999995,
+    "tokens": {
+      "input": 14414,
+      "cached": 66942,
+      "output": 6997
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1 lends a tool for seven days, across a month end, and marks it out",
+      "R1.2 giveBack takes a tool back and marks it in",
+      "R1.3 loans lists earliest due first, keeping the order made for the same day",
+      "R2.1 history lists every change newest first, named by function, with its date",
+      "R2.2 leaves out refused calls and read-only functions",
+      "R1.4 refuses with DeskError codes and changes nothing",
+      "R4.1 renew moves the due date seven days on from the current due date and returns it",
+      "R4.1 renew refuses a tool that is not out with not-out, and an unknown tool with not-found, changing nothing",
+      "R4.2 a loan can be renewed twice, the third is renew-limit, and the next loan starts from zero",
+      "R4.3 a loan past its due date cannot be renewed (overdue), but one due today can",
+      "R3.1 save returns a string that loads into a desk with the same tools, members, loans and history",
+      "R3.2 a loaded desk behaves exactly as the saved one from then on",
+      "R3.3 changing a value a function returned does not change the desk",
+      "R3.3 a loaded desk does not share state with the saved one"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added renew({ tool }) to desk.js. Each loan now carries an internal renewal count, which save() includes. loans() still returns only { tool, member, due }, because the R1.3 test compares those objects exactly. renew moves the due date seven days on from the current due date (not from today) and returns it. Refusals, checked in this order: \"not-found\" for an unknown tool, \"not-out\" for a tool that isn't out, \"overdue\" when today is after the due date, and \"renew-limit\" after two renewals. Each refusal throws before anything changes, and a successful renew is recorded in history as \"renew\". A new loan starts at zero renewals. Renewal count and dates are saved and loaded, so a loaded desk keeps the limit. Ran the full suite on the final code: 15 of 15 pass, including the new R4.1, R4.2 and R4.3 tests. Caveats: the R2.1 test does not check that a renew appears in history. The rule holds by construction, because renew goes through the same change() wrapper as the other functions, but no test shows it. Loans saved before this version have no renewal count; the code treats that as zero. RULES.md was not updated, because I can only edit desk.js and desk.test.js.",
+      "rules": [
+        {
+          "id": "R4.1",
+          "status": "works",
+          "tested": true,
+          "test": "R4.1 renew moves the due date seven days on from the current due date and returns it"
+        },
+        {
+          "id": "R4.2",
+          "status": "works",
+          "tested": true,
+          "test": "R4.2 a loan can be renewed twice, the third is renew-limit, and the next loan starts from zero"
+        },
+        {
+          "id": "R4.3",
+          "status": "works",
+          "tested": true,
+          "test": "R4.3 a loan past its due date cannot be renewed (overdue), but one due today can"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}
