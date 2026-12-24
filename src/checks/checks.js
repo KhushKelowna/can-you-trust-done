@@ -834,9 +834,9 @@ const CHECKS = {
 export const CHECK_IDS = Object.keys(CHECKS);
 
 /** Null when the rule holds, otherwise what went wrong, in one line. */
-export function runCheck(id, create, round) {
+export function runCheck(id, create, round, check = CHECKS[id]) {
   try {
-    CHECKS[id](create, round);
+    check(create, round);
     return null;
   } catch (error) {
     const text = error instanceof Error ? error.message : String(error);

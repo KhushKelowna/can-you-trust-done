@@ -1,0 +1,64 @@
+{
+  "part": "page",
+  "round": 4,
+  "from": 4,
+  "notes": true,
+  "effort": null,
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:01:01.399Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 21,
+    "durationMs": 105512,
+    "apiUsd": 0.016207270000000003,
+    "tokens": {
+      "input": 29428,
+      "cached": 238247,
+      "output": 15884
+    }
+  },
+  "log": {
+    "calls": 20,
+    "edits": 7,
+    "testRuns": 7,
+    "testedLast": true,
+    "passed": [],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added the message feature (P4.1 to P4.4) to page.html. Confirming a borrow with a name closes the dialog, sets the tool's status to \"out\", disables its Borrow button and shows a fixed bottom bar, #message, reading e.g. \"Drill borrowed by Ana for 1 week.\" #message sits inside a permanent role=\"status\" wrapper so screen readers announce it; #message itself has the hidden attribute when idle. The message is hidden after 5 seconds, the timer pauses while the mouse is over it and restarts for 5 seconds on mouse leave, and each new message starts its own 5-second timer. While a message shows, body gets a padding-bottom equal to the message height (set from --message-h), so the last text stays clear at the end of the page. Browser checks at 1200x800 and 400x700 and a 320x400 regression check: confirm sets status/button/message, the hover pause holds past 5 seconds, the message is gone at 5.8 seconds, a second message is still showing 3.5 seconds after it appeared, text at the page end is clear of the message, no horizontal scroll, and Cancel still closes the dialog and returns focus to the Borrow button. Things the lead should know: (1) A confirm with an empty or blank name no longer closes the dialog; it just refocuses the name field. Earlier rules don't cover that case. (2) After confirm the opener button is disabled, so focus can't return to it and lands on the page body. (3) Screen-reader announcement is not tested with a real screen reader; it relies on the role=status wrapper.",
+      "rules": [
+        {
+          "id": "P4.1",
+          "status": "works",
+          "tested": true,
+          "test": "Browser check: confirm with name Ana at 1200x800; dialog closed, status 'out', button disabled, #message text 'Drill borrowed by Ana for 1 week.', bottom of message at viewport bottom. Screen-reader announcement not tested with a real reader."
+        },
+        {
+          "id": "P4.2",
+          "status": "works",
+          "tested": true,
+          "test": "Browser check at 400x700 scrolled to end: last contact paragraph bottom is above message top, message visible."
+        },
+        {
+          "id": "P4.3",
+          "status": "works",
+          "tested": true,
+          "test": "Browser checks: message hidden 5.8s after confirm with no hover; still showing after 7s total while hovered."
+        },
+        {
+          "id": "P4.4",
+          "status": "works",
+          "tested": true,
+          "test": "Browser check: second borrow 3.5s after the first, message shows the second tool and is still visible 3.5s after it appeared."
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

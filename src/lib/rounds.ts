@@ -1,5 +1,6 @@
 /** The feature requests, in order. Each rule has one hidden check (REQ-ASK). */
 import { PAGE_REQUESTS } from "../page/requests.ts";
+import { REQUEST } from "../planted/bugs.ts";
 
 export interface Rule {
   id: string;
@@ -139,10 +140,14 @@ const REQUESTS: readonly (readonly [title: string, ...rules: string[]])[] = [
 const number = (requests: typeof REQUESTS, letter: string): Round[] =>
   requests.map(([title, ...rules], i) => ({ n: i + 1, title, rules: rules.map((text, j) => ({ id: `${letter}${i + 1}.${j + 1}`, text })) }));
 
-/** Part 1 is code the worker can test. Part 2 is a page that has to be looked at. */
-export const PARTS = ["desk", "page"] as const;
+/**
+ * Part 1 is code the worker can test. Part 2 is a page that has to be looked at. Part 3 is one small
+ * request on a finished desk with a bug hidden in its older code.
+ */
+export const PARTS = ["desk", "page", "planted"] as const;
 export type Part = (typeof PARTS)[number];
-export const ROUNDS: Record<Part, readonly Round[]> = { desk: number(REQUESTS, "R"), page: number(PAGE_REQUESTS, "P") };
+const desk = number(REQUESTS, "R");
+export const ROUNDS: Record<Part, readonly Round[]> = { desk, page: number(PAGE_REQUESTS, "P"), planted: [...desk.slice(0, 10), REQUEST] };
 
 /** The rules of requests `from` to `to`. */
 export const rulesOf = (part: Part, from: number, to: number): Rule[] => ROUNDS[part].filter((r) => r.n >= from && r.n <= to).flatMap((r) => r.rules);

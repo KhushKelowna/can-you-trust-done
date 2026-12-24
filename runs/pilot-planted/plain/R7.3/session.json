@@ -1,0 +1,76 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R7.3",
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:16:50.002Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 19351,
+    "apiUsd": 0.0048072900000000005,
+    "tokens": {
+      "input": 11077,
+      "cached": 46509,
+      "output": 4256
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 sets, replaces and reads a note",
+      "R11.1 refuses unknown and retired tools",
+      "R11.2 drops spaces around the text and empty text removes the note",
+      "R11.3 notes are in the history and undo reverses them",
+      "R11.3 a refused note is not in the history",
+      "R11.1 notes survive save and load"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools. Each tool now carries a note field, set to \"\" by addTool. setNote({ tool, text }) runs through the existing change() path, so it is recorded in history and undo() reverses it. It trims the text, so empty or all-space text removes the note. note({ tool }) returns the note or \"\". Both go through findTool, so unknown tools give \"not-found\" and retired ones give \"retired\". Notes are saved and loaded with the rest of the state. tools() output is unchanged. Added 7 tests for R11.1 to R11.3; all 16 tests pass. Notes for desks saved before this change load as \"\" because of the ?? fallback. Caveat: the existing suite covers only some of the earlier rules (for example, renewal limits, fees and closed-day edge cases have no direct tests), so I have not verified them all. I changed nothing in their code paths other than the new field on addTool.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 sets, replaces and reads a note; R11.1 refuses unknown and retired tools; R11.1 notes survive save and load"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and empty text removes the note"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 notes are in the history and undo reverses them; R11.3 a refused note is not in the history"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

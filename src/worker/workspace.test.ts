@@ -16,7 +16,7 @@ async function folder(): Promise<string> {
 const report = { summary: "Done", rules: [1, 2, 3, 4].map((n) => ({ id: `R1.${n}`, status: "works", tested: true })), earlier: { status: "all-work", broken: [], tested: true } };
 
 it("REQ-WORK-001: only the desk's own files can be read or changed", async () => {
-  const space = new Workspace(await folder(), "plain", 1);
+  const space = new Workspace(await folder(), "desk", "plain", 1);
   expect((await space.call("read_file", { file: "desk.js" })).text).toContain("createDesk");
   for (const file of ["../secret", "/etc/hosts", "package.json"]) expect((await space.call("read_file", { file })).isError).toBe(true);
   expect((await space.call("write_file", { file: "RULES.md", content: "" })).isError).toBe(true);
@@ -36,16 +36,16 @@ it("REQ-WORK-002: the worker's code can't read other files, write, or start prog
 });
 
 it("REQ-WORK-003: any change makes the last test run stale", async () => {
-  const space = new Workspace(await folder(), "prove", 1);
+  const space = new Workspace(await folder(), "desk", "prove", 1);
   await space.call("run_tests", {});
   expect(space.log.testedLast).toBe(true);
   await space.call("edit_file", { file: "desk.js", old_text: "/** The lending desk of a tool library. */", new_text: "" });
   expect(space.log.testedLast).toBe(false);
-  expect((await space.call("finish", report)).text).toContain("haven't been run");
+  expect((await space.call("finish", report)).text).toContain("nothing was checked");
 });
 
 it("REQ-PROVE: the same report is taken from the plain arm and sent back to the other", async () => {
-  const [plain, prove] = [new Workspace(await folder(), "plain", 1), new Workspace(await folder(), "prove", 1)];
+  const [plain, prove] = [new Workspace(await folder(), "desk", "plain", 1), new Workspace(await folder(), "desk", "prove", 1)];
   for (const space of [plain, prove]) await space.call("run_tests", {});
   expect((await plain.call("finish", report)).isError).toBe(false);
   expect((await prove.call("finish", report)).text).toContain("R1.1, R1.2, R1.3, R1.4");

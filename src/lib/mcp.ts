@@ -14,6 +14,8 @@ const CallSchema = z.object({ name: z.string(), arguments: z.record(z.string(), 
 
 export interface ToolResult {
   text: string;
+  /** A picture for the model, as base64 JPEG. */
+  image?: string;
   isError: boolean;
 }
 type CallTool = (name: string, input: unknown) => Promise<ToolResult>;
@@ -46,7 +48,7 @@ export async function handleLine(line: string, tools: readonly unknown[], call: 
     const wanted = CallSchema.safeParse(params);
     if (!wanted.success) return failure(id, -32602, "tools/call needs a name");
     const result = await call(wanted.data.name, wanted.data.arguments);
-    return success({ content: [{ type: "text", text: result.text }], isError: result.isError });
+    return success({ content: [{ type: "text", text: result.text }, ...(result.image ? [{ type: "image", data: result.image, mimeType: "image/jpeg" }] : [])], isError: result.isError });
   }
   return failure(id, -32601, `Method not found: ${method}`);
 }

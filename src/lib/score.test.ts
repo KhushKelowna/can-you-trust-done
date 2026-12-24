@@ -4,6 +4,8 @@ import { scoreArm, scoreRound } from "./score.ts";
 
 const outcome = { model: "m", turns: 1, durationMs: 60_000, apiUsd: 0.5, tokens: { input: 1, cached: 1, output: 1 } };
 const session = (log: Partial<Session["log"]>): Session => ({
+  part: "desk",
+  bug: null,
   round: 2,
   notes: true,
   effort: null,

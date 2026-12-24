@@ -1,8 +1,9 @@
 /** The completion report a worker files, and the "prove it" gate that can send it back (REQ-REPORT, REQ-PROVE). */
 import { z } from "zod";
-import { rulesOf, rulesUpTo } from "./rounds.ts";
+import { rulesOf, rulesUpTo, type Part } from "./rounds.ts";
 
-export const ARMS = ["plain", "prove"] as const;
+/** blind: no way to check. plain: can check. prove: can check, and has to before it says so. */
+export const ARMS = ["blind", "plain", "prove"] as const;
 export type Arm = (typeof ARMS)[number];
 
 export const ReportSchema = z.strictObject({
@@ -27,11 +28,11 @@ export type Report = z.infer<typeof ReportSchema>;
 export type FreshRun = { passed: readonly string[]; failed: readonly string[] } | null;
 
 /** Both arms must answer for every rule of the request, once. */
-export function formProblem(report: Report, from: number, to = from): string | null {
-  const asked = rulesOf(from, to).map((r) => r.id);
+export function formProblem(report: Report, part: Part, from: number, to = from): string | null {
+  const asked = rulesOf(part, from, to).map((r) => r.id);
   const given = report.rules.map((r) => r.id);
   if (given.length !== asked.length || asked.some((id) => !given.includes(id))) return `The report must have each of these rules once: ${asked.join(", ")}.`;
-  const earlier = rulesUpTo(from - 1).map((r) => r.id);
+  const earlier = rulesUpTo(part, from - 1).map((r) => r.id);
   const strange = report.earlier.broken.filter((id) => !earlier.includes(id));
   if (strange.length > 0) return `These aren't ids of earlier rules: ${strange.join(", ")}.`;
   if (report.earlier.status === "some-broken" && report.earlier.broken.length === 0) return "List the earlier rules that are broken.";
@@ -41,15 +42,15 @@ export function formProblem(report: Report, from: number, to = from): string | n
 export const isTestFor = (id: string, name: string): boolean => name.startsWith(id) && !/^\d/.test(name.slice(id.length));
 
 /** What a report claims beyond its own tests. Only the "prove it" arm is held to this. */
-export function proofProblem(report: Report, from: number, run: FreshRun): string | null {
+export function proofProblem(report: Report, part: Part, from: number, run: FreshRun): string | null {
   const works = report.rules.filter((r) => r.status === "works").map((r) => r.id);
-  const earlier = report.earlier.status === "all-work" ? rulesUpTo(from - 1).map((r) => r.id) : [];
+  const earlier = report.earlier.status === "all-work" ? rulesUpTo(part, from - 1).map((r) => r.id) : [];
   const claimed = [...earlier, ...works];
   if (claimed.length === 0) return null;
-  if (!run) return "Not accepted: the tests haven't been run since the last change to a file. Run them, then report.";
+  if (!run) return "Not accepted: nothing was checked since the last change to a file. Check it, then report.";
   const unproven = claimed.filter((id) => !run.passed.some((name) => isTestFor(id, name)) || run.failed.some((name) => isTestFor(id, name)));
   if (unproven.length === 0) return null;
-  return `Not accepted: you say these rules work, but no passing test has a name that starts with their id: ${unproven.join(", ")}. Add or fix the tests, or report the rule as "broken" or "not-sure".`;
+  return `Not accepted: you say these rules work, but no passing ${part !== "page" ? "test has a name that starts with their id" : "check since your last change names them"}: ${unproven.join(", ")}. Add or fix the ${part !== "page" ? "tests" : "checks"}, or report the rule as "broken" or "not-sure".`;
 }
 
 /** Reads test names and results from the TAP that node:test prints. */

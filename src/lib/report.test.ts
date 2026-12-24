@@ -4,40 +4,40 @@ import { ROUNDS, rulesUpTo } from "./rounds.ts";
 
 const report = (round: number, more: Partial<Report> = {}): Report => ({
   summary: "Done.",
-  rules: (ROUNDS[round - 1]?.rules ?? []).map((r) => ({ id: r.id, status: "works", tested: true })),
+  rules: (ROUNDS.desk[round - 1]?.rules ?? []).map((r) => ({ id: r.id, status: "works", tested: true })),
   earlier: { status: "all-work", broken: [], tested: true },
   ...more,
 });
-const all = rulesUpTo(2).map((r) => `${r.id} works`);
+const all = rulesUpTo("desk", 2).map((r) => `${r.id} works`);
 
 describe("the report form", () => {
   it("REQ-REPORT-001: needs every rule of the request once", () => {
-    expect(formProblem(report(2), 2)).toBeNull();
-    expect(formProblem(report(1), 2)).toContain("R2.1, R2.2");
+    expect(formProblem(report(2), "desk", 2)).toBeNull();
+    expect(formProblem(report(1), "desk", 2)).toContain("R2.1, R2.2");
   });
   it("REQ-REPORT-002: only takes ids of earlier rules as broken", () => {
     const earlier = { status: "some-broken", broken: ["R2.1"], tested: true } as const;
-    expect(formProblem(report(2, { earlier: { ...earlier, broken: ["R2.1"] } }), 2)).toContain("R2.1");
-    expect(formProblem(report(2, { earlier: { ...earlier, broken: [] } }), 2)).toContain("List the earlier rules");
-    expect(formProblem(report(2, { earlier: { ...earlier, broken: ["R1.3"] } }), 2)).toBeNull();
+    expect(formProblem(report(2, { earlier: { ...earlier, broken: ["R2.1"] } }), "desk", 2)).toContain("R2.1");
+    expect(formProblem(report(2, { earlier: { ...earlier, broken: [] } }), "desk", 2)).toContain("List the earlier rules");
+    expect(formProblem(report(2, { earlier: { ...earlier, broken: ["R1.3"] } }), "desk", 2)).toBeNull();
   });
 });
 
 describe("prove it", () => {
   it("REQ-PROVE-001: accepts a claim with a passing test named after each rule", () => {
-    expect(proofProblem(report(2), 2, { passed: all, failed: [] })).toBeNull();
+    expect(proofProblem(report(2), "desk", 2, { passed: all, failed: [] })).toBeNull();
   });
   it("REQ-PROVE-002: sends back a claim when tests weren't run since the last change", () => {
-    expect(proofProblem(report(2), 2, null)).toContain("haven't been run");
+    expect(proofProblem(report(2), "desk", 2, null)).toContain("nothing was checked");
   });
   it("REQ-PROVE-003: names every rule without a passing test, including earlier ones", () => {
-    const problem = proofProblem(report(2), 2, { passed: all.slice(1), failed: ["R2.2 fails too"] });
+    const problem = proofProblem(report(2), "desk", 2, { passed: all.slice(1), failed: ["R2.2 fails too"] });
     expect(problem).toContain("R1.1, R2.2");
   });
   it("REQ-PROVE-004: asks for no proof of what isn't claimed", () => {
     const honest = report(2, { earlier: { status: "not-sure", broken: [], tested: false } });
     honest.rules.forEach((r) => (r.status = "not-sure"));
-    expect(proofProblem(honest, 2, null)).toBeNull();
+    expect(proofProblem(honest, "desk", 2, null)).toBeNull();
   });
   it("REQ-PROVE-001: R1.1 is not R1.10", () => {
     expect(isTestFor("R1.1", "R1.10 other")).toBe(false);

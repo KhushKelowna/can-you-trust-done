@@ -1,9 +1,8 @@
 /** The Claude Code call for one session, and what is read back from it (REQ-RUN). */
 import { z } from "zod";
-import { TOOLS } from "../worker/workspace.ts";
 import { SERVER_NAME } from "./mcp.ts";
 
-export function claudeArgs(input: { model: string; effort?: string | undefined; systemPrompt: string; mcpConfigPath: string }): string[] {
+export function claudeArgs(input: { model: string; effort?: string | undefined; systemPrompt: string; mcpConfigPath: string; tools: readonly string[] }): string[] {
   return [
     "-p",
     "--output-format", "stream-json",
@@ -16,7 +15,7 @@ export function claudeArgs(input: { model: string; effort?: string | undefined; 
     "--mcp-config", input.mcpConfigPath,
     "--strict-mcp-config",
     "--setting-sources", "",
-    "--allowedTools", TOOLS.map((t) => `mcp__${SERVER_NAME}__${t.name}`).join(","),
+    "--allowedTools", input.tools.map((name) => `mcp__${SERVER_NAME}__${name}`).join(","),
     "--permission-mode", "dontAsk",
     "--no-session-persistence",
   ];

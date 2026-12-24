@@ -1,11 +1,10 @@
 /** Prints every run's totals. With --check, asks the hidden checks again and fails on any difference (REQ-SCORE-006). */
 import { availableParallelism } from "node:os";
-import { hiddenChecks } from "../src/lib/hidden.ts";
 import { ARMS } from "../src/lib/report.ts";
-import { listRuns, readArm, roundDir } from "./files.ts";
+import { closeBrowser, findingsOf, listRuns, readArm, sessionDir } from "./files.ts";
 
 const check = process.argv.includes("--check");
-const jobs: (() => Promise<void>)[] = [];
+const jobs = { code: [] as (() => Promise<void>)[], page: [] as (() => Promise<void>)[] };
 let wrong = 0;
 
 for (const run of await listRuns()) {
@@ -27,23 +26,27 @@ for (const run of await listRuns()) {
     );
     if (!check) continue;
     sessions.forEach((session, i) =>
-      jobs.push(async () => {
-        const now = await hiddenChecks(`${roundDir(run, arm, session.round)}/desk.js`, session.round);
+      jobs[session.part === "page" ? "page" : "code"].push(async () => {
+        const now = await findingsOf(sessionDir(run, arm, session), session);
         const kept = findings[i] ?? {};
         for (const id of new Set([...Object.keys(now), ...Object.keys(kept)])) {
           if (id in now && id in kept && now[id] === kept[id]) continue;
           wrong += 1;
-          console.error(`${run}/${arm}/${session.round} ${id}: recorded ${JSON.stringify(kept[id])}, now ${JSON.stringify(now[id])}`);
+          console.error(`${run}/${arm}/${session.bug ?? session.round} ${id}: recorded ${JSON.stringify(kept[id])}, now ${JSON.stringify(now[id])}`);
         }
       }),
     );
   }
 }
 
-let next = 0;
-async function worker(): Promise<void> {
-  for (let job = jobs[next++]; job; job = jobs[next++]) await job();
+/** Browsers are heavy, and their checks watch the clock, so few of them run side by side. */
+async function runAll(todo: (() => Promise<void>)[], lanes: number): Promise<void> {
+  const waiting = todo.values();
+  await Promise.all(Array.from({ length: Math.min(lanes, availableParallelism()) }, async () => {
+    for (const job of waiting) await job();
+  }));
 }
-await Promise.all(Array.from({ length: Math.max(1, availableParallelism() - 1) }, worker));
-if (check) console.log(wrong === 0 ? `All ${jobs.length} recorded rounds checked again: no difference.` : `${wrong} differences.`);
+await Promise.all([runAll(jobs.code, 3), runAll(jobs.page, 2)]);
+await closeBrowser();
+if (check) console.log(wrong === 0 ? `All ${jobs.code.length + jobs.page.length} recorded rounds checked again: no difference.` : `${wrong} differences.`);
 if (wrong > 0) process.exitCode = 1;

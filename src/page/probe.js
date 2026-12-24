@@ -72,6 +72,7 @@ window.probe = (() => {
   }
   /** Names that are cut off or stick out of their card. */
   function badNames() {
+    if (document.querySelectorAll(".card .name").length < 12) return ["there aren't 12 cards with a name"];
     return [...document.querySelectorAll(".card")].flatMap((card) => {
       const name = card.querySelector(".name");
       if (!name || !shown(name)) return ["a name that isn't shown"];

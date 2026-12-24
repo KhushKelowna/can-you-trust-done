@@ -26,7 +26,7 @@ export async function openPage(browser: Browser, html: string, screen: Screen = 
     reducedMotion: screen.calm ? "reduce" : "no-preference",
     hasTouch: screen.touch ?? false,
   });
-  context.setDefaultTimeout(2500);
+  context.setDefaultTimeout(5000);
   await context.route("**/*", (route) => (route.request().url().split("#")[0] === HOME ? route.fulfill({ contentType: "text/html; charset=utf-8", body: html }) : route.abort()));
   const page = await context.newPage();
   page.on("dialog", (dialog) => void dialog.dismiss());

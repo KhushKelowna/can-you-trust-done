@@ -6,5 +6,6 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.strict,
   { files: ["**/*.js"], languageOptions: { globals: { process: "readonly", structuredClone: "readonly" } } },
+  { files: ["src/page/probe.js"], languageOptions: { globals: { window: "readonly", document: "readonly", getComputedStyle: "readonly", NodeFilter: "readonly", innerHeight: "readonly", innerWidth: "readonly" } } },
   { rules: { "@typescript-eslint/no-explicit-any": "error" } },
 );

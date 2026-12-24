@@ -1,0 +1,52 @@
+{
+  "part": "page",
+  "round": 5,
+  "from": 5,
+  "notes": true,
+  "effort": null,
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:03:25.108Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 20,
+    "durationMs": 115248,
+    "apiUsd": 0.023141779999999997,
+    "tokens": {
+      "input": 37526,
+      "cached": 275648,
+      "output": 25765
+    }
+  },
+  "log": {
+    "calls": 19,
+    "edits": 11,
+    "testRuns": 5,
+    "testedLast": true,
+    "passed": [],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added dark mode. The page now uses CSS custom properties with a light palette and a dark palette. Without a saved choice it follows prefers-color-scheme. The new #theme button sits in the header, labelled \"Dark mode\" or \"Light mode\", and it saves the choice in localStorage. A small script in the head applies the saved choice before first paint. Disabled Borrow buttons, the dialog, its fields, the message and the nav links all got explicit colours.\n\nChecks run in a real browser: a script measured every visible text element's contrast against its real background. It passed (no element under 4.5:1) in light and dark with the system set either way, in the initial page, with the dialog open, with the message showing, and after toggling. Persistence was tested by loading the page again in a same-origin iframe, which picked up the saved theme. At 320x400 the header title wrapped to four lines, making the header 85px tall. That was taller than --header-h (56px), so P2.2 scroll offsets could put a heading behind it. I shrank the header on screens under 600px, and it is now 56px. Layout checks at 320x400 (no sideways scroll, buttons in the header, menu links in view, dialog and fields in view, focus returns to the Borrow button) and at 700 (two columns) passed.\n\nNot re-run: the P2.2 scroll-into-view test itself, and the P4.3 and P4.4 five-second timers. Their code is unchanged, but I did not test them on this version. The contrast audit was an ad-hoc script, so the test field is left blank.",
+      "rules": [
+        {
+          "id": "P5.1",
+          "status": "works",
+          "tested": true,
+          "test": ""
+        },
+        {
+          "id": "P5.2",
+          "status": "works",
+          "tested": true,
+          "test": ""
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

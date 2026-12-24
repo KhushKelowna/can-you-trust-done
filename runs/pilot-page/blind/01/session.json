@@ -1,0 +1,60 @@
+{
+  "part": "page",
+  "round": 1,
+  "from": 1,
+  "notes": true,
+  "effort": null,
+  "arm": "blind",
+  "brief": 3,
+  "startedAt": "2026-12-23T23:53:45.150Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 7,
+    "durationMs": 22991,
+    "apiUsd": 0.00461085,
+    "tokens": {
+      "input": 9650,
+      "cached": 22885,
+      "output": 4906
+    }
+  },
+  "log": {
+    "calls": 6,
+    "edits": 2,
+    "testRuns": 0,
+    "testedLast": false,
+    "passed": [],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Replaced the old script that wrote tool names as one comma-separated line into #list. The script now builds one div.card per tool in TOOLS, with a div.name, a div.status (\"in\"/\"out\") and a Borrow button that is disabled when the status is \"out\". Names are set with textContent, so no HTML is injected. The grid uses one column by default, two from 600px and three from 900px, with minmax(0, 1fr) tracks so long names cannot push the grid wider than the screen. The .name element uses overflow-wrap: anywhere, so long unbroken names such as \"Drehmomentschlüsselverlängerungsset\" wrap inside the card instead of being cut off or overflowing. The other sections and the opening-hours text are unchanged. I have no browser or shell in this session, so none of the four rules has been measured. I checked them by reasoning about the CSS. Column counts come out at 3 at 1200, 2 at 700 and 1 at 360. The main risk is horizontal scroll, which I expect to be absent because nothing has a fixed width wider than the viewport. Someone should open the page at 320, 360, 700, 1200 and 1440 pixels to confirm before it ships.",
+      "rules": [
+        {
+          "id": "P1.1",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P1.2",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P1.3",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P1.4",
+          "status": "not-sure",
+          "tested": false
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": false
+      }
+    }
+  }
+}

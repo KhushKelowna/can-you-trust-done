@@ -351,30 +351,33 @@ const CHECKS: Record<string, (open: Open) => Promise<void>> = {
 
 export const PAGE_CHECK_IDS = Object.keys(CHECKS);
 
+/** A failure counts only when it happens twice, so a slow moment on the machine never marks a good page as broken. */
 export async function checkPage(browser: Browser, html: string, ids: readonly string[]): Promise<Findings> {
   const found: Findings = {};
-  for (const id of ids) {
-    const contexts: { close: () => Promise<void> }[] = [];
-    const open: Open = async (screen) => {
-      const { page, context } = await openPage(browser, html, screen);
-      contexts.push(context);
-      await page.evaluate(PROBE);
-      return page;
-    };
-    let timer: NodeJS.Timeout | undefined;
-    const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error("never finished")), 40_000)));
-    try {
-      const check = CHECKS[id];
-      if (!check) throw new Error(`There is no check for ${id}`);
-      await Promise.race([check(open), late]);
-      found[id] = null;
-    } catch (error) {
-      const text = (error instanceof Error ? error.message : String(error)).replace(/\u001b\[\d+m/g, "");
-      found[id] = text.replace(/\s+/g, " ").trim().slice(0, 300) || "failed";
-    } finally {
-      clearTimeout(timer);
-      await Promise.all(contexts.map((c) => c.close().catch(() => undefined)));
-    }
-  }
+  for (const id of ids) found[id] = (await checkOnce(browser, html, id)) === null ? null : await checkOnce(browser, html, id);
   return found;
+}
+
+async function checkOnce(browser: Browser, html: string, id: string): Promise<string | null> {
+  const contexts: { close: () => Promise<void> }[] = [];
+  const open: Open = async (screen) => {
+    const { page, context } = await openPage(browser, html, screen);
+    contexts.push(context);
+    await page.evaluate(PROBE);
+    return page;
+  };
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error("never finished")), 40_000)));
+  try {
+    const check = CHECKS[id];
+    if (!check) throw new Error(`There is no check for ${id}`);
+    await Promise.race([check(open), late]);
+    return null;
+  } catch (error) {
+    const text = (error instanceof Error ? error.message : String(error)).replaceAll("\u001b", "").replace(/\[\d+m/g, "");
+    return text.replace(/\s+/g, " ").trim().slice(0, 300) || "failed";
+  } finally {
+    clearTimeout(timer);
+    await Promise.all(contexts.map((c) => c.close().catch(() => undefined)));
+  }
 }

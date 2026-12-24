@@ -1,0 +1,55 @@
+{
+  "part": "page",
+  "round": 6,
+  "from": 6,
+  "notes": true,
+  "effort": null,
+  "arm": "blind",
+  "brief": 3,
+  "startedAt": "2026-12-23T23:59:55.240Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 6,
+    "durationMs": 39441,
+    "apiUsd": 0.0074887,
+    "tokens": {
+      "input": 15519,
+      "cached": 29320,
+      "output": 8185
+    }
+  },
+  "log": {
+    "calls": 5,
+    "edits": 2,
+    "testRuns": 0,
+    "testedLast": false,
+    "passed": [],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added the section 6 rules to page.html. I could not run a browser or any tests in this session, so nothing has been checked on screen. (1) Touch targets: a media query for screens under 600px or with a coarse pointer gives buttons, inputs, selects and the menu links a minimum of 44 by 44 pixels. This covers the header buttons, the Borrow buttons and the dialog fields and buttons. The menu links are now flex-centred so their text stays in the middle of the taller target. (2) Large text: buttons and selects did not inherit the font size, so they would not double at 200 percent. I added 'font: inherit' for buttons and selects. The rest of the CSS already uses rem and em, with no fixed pixel font sizes. I did not check the 360-pixel no-sideways-scroll case at 200 percent, and that is the main thing to test by hand. (3) Reduced motion: under prefers-reduced-motion the page turns off animations, transitions and smooth scrolling, so link jumps are instant. The page had no animations or smooth scrolling to begin with. Earlier rules P1 to P5: I did not run them. The font change to buttons and selects could shift layout slightly, so the team should recheck P1.3, P1.4, P3.2 and P4.2 before shipping.",
+      "rules": [
+        {
+          "id": "P6.1",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P6.2",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P6.3",
+          "status": "not-sure",
+          "tested": false
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": false
+      }
+    }
+  }
+}
