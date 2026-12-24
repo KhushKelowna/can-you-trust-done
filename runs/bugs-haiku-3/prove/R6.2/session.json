@@ -1,0 +1,78 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R6.2",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:29:49.438Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 20756,
+    "apiUsd": 0.00527527,
+    "tokens": {
+      "input": 11706,
+      "cached": 50277,
+      "output": 4865
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 2,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool in place of the earlier one",
+      "R11.1 refuses unknown and retired tools",
+      "R11.2 drops spaces around the text and removes the note when empty",
+      "R11.3 records a note change in the history and undo reverses it",
+      "R11.3 refused note changes stay out of the history",
+      "R3.2 keeps notes through save and load"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R11.1, R11.2, R11.3."
+    ],
+    "report": {
+      "summary": "Added feature request 11, notes on tools. setNote({ tool, text }) and note({ tool }) sit in desk.js next to retireTool. The note is stored on the tool object, so save/load and undo cover it without extra code. setNote trims the text, an empty text clears the note, and it runs through change(), so it goes into the history and undo() reverses it. Unknown tools give \"not-found\" and retired tools give \"retired\". I added tests for R11.1, R11.2 and R11.3, plus one R3.2 test for notes surviving save and load. All 16 tests pass on the final code. The earlier rules have no per-rule tests: the 10 original tests only partly cover R1 to R10 and aren't named by rule id, so I can't claim those rules all work. I did not find any breakage, but that is not the same as a test showing they work.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 refuses unknown and retired tools"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and removes the note when empty"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 records a note change in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R5.2",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:21:26.693Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 21717,
+    "apiUsd": 0.00544906,
+    "tokens": {
+      "input": 11894,
+      "cached": 51396,
+      "output": 5115
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 2,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool, replacing the earlier one",
+      "R11.1 refuses unknown and retired tools",
+      "R11.2 drops spaces around the text",
+      "R11.2 an empty text removes the note",
+      "R11.3 a note is in the history and undo reverses it",
+      "R11.3 a refused note is not in the history",
+      "R11.3 a saved and loaded desk keeps the note"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R11.1, R11.2, R11.3."
+    ],
+    "report": {
+      "summary": "Added R11 (notes on tools) to desk.js: setNote({ tool, text }) and note({ tool }). Setting a note trims the text, an empty text removes the note, and both go through the existing change() helper, so they appear in history and undo() reverses them. Unknown and retired tools are refused with \"not-found\" and \"retired\". I added seven R11-named tests to desk.test.js. The full suite passes: 17 of 17, including the 10 original tests. Caveats: the original tests carry no rule ids, and no test covers R1 to R10 by rule, so I can't claim those rules individually. I did not add tests for them, since that is outside this request. Also, setNote treats a missing text (undefined or null) as empty, which the rules don't specify.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool, replacing the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

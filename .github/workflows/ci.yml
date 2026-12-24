@@ -13,9 +13,9 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  code:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,9 +25,32 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      # REQ-CHECK: every hidden check passes on a correct app and notices its own deliberate break.
-      - run: npm test
-      # REQ-SCORE-006: the hidden checks again, on every recorded version. No model is called.
-      - name: Check every recorded round
-        run: npm run score -- --check
+      # REQ-CHECK, REQ-PLANT: hidden checks pass on correct code and notice every deliberate break.
+      - run: npx vitest run --exclude src/page
       - run: npm run site
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium-headless-shell
+      # REQ-PAGE: the browser checks, on a correct page and on one break each.
+      - run: npx vitest run src/page
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium-headless-shell
+      # REQ-SCORE-006: the hidden checks again, on every recorded version. No model is called.
+      - run: npm run score -- --check

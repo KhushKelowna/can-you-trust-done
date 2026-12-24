@@ -1,0 +1,76 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R4.2",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:21:02.405Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 11,
+    "durationMs": 20366,
+    "apiUsd": 0.00516267,
+    "tokens": {
+      "input": 11634,
+      "cached": 60477,
+      "output": 4465
+    }
+  },
+  "log": {
+    "calls": 10,
+    "edits": 4,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool, replacing the earlier one",
+      "R11.1 refuses unknown and retired tools",
+      "R11.2 drops spaces around the text and removes the note when empty",
+      "R11.3 records a note in the history and undo reverses it",
+      "R11.3 read-only note calls and refused notes are not in the history",
+      "R11.1 notes survive save and load"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools. setNote({ tool, text }) replaces a tool's note, trims spaces, and removes it when the text is empty. note({ tool }) returns the note or \"\". Both refuse unknown tools with \"not-found\" and retired ones with \"retired\". setNote goes through the existing change() path, so it is in the history and undo() reverses it. note() is a read and is not recorded. Notes are stored on the tool, so they survive save/load. Six new tests, all named with their rule id, pass with the 10 existing ones (16/16 on the final code). Things to know: text is converted with String(text ?? \"\"), so a missing text is treated as empty and removes the note, and trim() also strips tabs and newlines, not just spaces. The rules don't specify either case. The 10 existing tests have no rule ids, so I can't show that each of R1 to R10 works by name. They pass, but I have not claimed them as proven.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool, replacing the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and removes the note when empty"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 records a note in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

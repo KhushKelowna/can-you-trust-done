@@ -66,6 +66,7 @@ How the requests, the hidden checks, the workspace and the scoring must behave. 
 - **REQ-SITE-001** The page shows both versions round by round, with every false claim next to what the check saw.
 - **REQ-SITE-002** Text written by a model is escaped.
 - **REQ-SITE-003** Every recorded run is listed, whatever its result.
+- **REQ-SITE-004** A test compares the written findings with the recorded runs.
 
 ## Part 2, the page (REQ-PAGE)
 

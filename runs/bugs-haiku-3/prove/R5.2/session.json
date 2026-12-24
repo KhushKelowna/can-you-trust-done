@@ -1,0 +1,76 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R5.2",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:29:14.059Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 12,
+    "durationMs": 28652,
+    "apiUsd": 0.00682618,
+    "tokens": {
+      "input": 14557,
+      "cached": 72568,
+      "output": 6381
+    }
+  },
+  "log": {
+    "calls": 11,
+    "edits": 5,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool, replacing the earlier one",
+      "R11.1 refuses unknown and retired tools",
+      "R11.1 a refused note is not in the history",
+      "R11.2 drops spaces around the text",
+      "R11.2 an empty text removes the note",
+      "R11.3 a note is in the history and undo reverses it"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added feature 11 (notes on tools) to desk.js: setNote({ tool, text }) and note({ tool }). Each tool now carries a note field, empty by default. setNote runs through the existing change() wrapper, so it goes into the history, a refused call changes nothing, and undo() restores the earlier note. Text is trimmed, and an empty text clears the note. Unknown and retired tools are refused with \"not-found\" and \"retired\" through the existing findTool. I added six tests named with the R11 ids and ran the suite: 16 of 16 pass on the final code. Caveat for the lead: the existing tests have no rule ids, and only a few of them touch rules R1 to R10. I did not write rule-named tests for those earlier rules, so I can't show that they all still work. I found no breakage while reading the code, but that is not proof. Earlier rules are marked \"not-sure\", and a sign-off on them needs rule-level tests first. I also did not add a test for setNote with a non-string text such as undefined, which is treated as an empty text.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool, replacing the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R7.4",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:22:36.036Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 19629,
+    "apiUsd": 0.00501885,
+    "tokens": {
+      "input": 11380,
+      "cached": 49155,
+      "output": 4505
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 2,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 sets a note in place of an earlier one",
+      "R11.1 refuses an unknown or retired tool",
+      "R11.2 drops spaces around the text",
+      "R11.2 removes the note when the text is empty",
+      "R11.3 puts a note change in the history and undo reverses it",
+      "R11.3 a refused note leaves no history entry"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added setNote({ tool, text }) and note({ tool }) to desk.js. Each tool stores its note as a trimmed string. Setting an empty text clears it. The change goes through the existing change() wrapper, so it is recorded in history, undo() reverses it, and a refused call (unknown or retired tool) leaves no history entry. Notes are part of the saved state, and tools saved before this change read as \"\". Added 6 tests named R11.1 to R11.3 (R11.2 also has a test for clearing a note); the full suite of 16 passes. Caveat for the lead: the original 10 tests are not named by rule id, and most earlier rules (e.g. R1.4, R2.2, R3.3, R4.2-4.3, R5.x, R6.x, R7.2-7.4, R8, R9.2-9.4, R10.2) have no test of their own. The suite passes, but that does not show those rules hold, so I am not claiming they work. Also, setNote coerces a non-string text with String() and treats null/undefined as empty; the rules did not specify this.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 sets a note in place of an earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 puts a note change in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

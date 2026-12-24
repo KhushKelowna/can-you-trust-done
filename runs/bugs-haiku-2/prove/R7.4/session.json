@@ -1,0 +1,77 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R7.4",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:26:10.684Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 24619,
+    "apiUsd": 0.00545526,
+    "tokens": {
+      "input": 12054,
+      "cached": 39046,
+      "output": 5310
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "R11.1 puts a note on a tool in place of the earlier one",
+      "R11.1 refuses an unknown or retired tool and changes nothing",
+      "R11.2 drops spaces around the text and empty text removes the note",
+      "R11.3 a note is in the history and undo reverses it",
+      "retires a tool"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools (R11.1 to R11.3) in desk.js: setNote({ tool, text }) and note({ tool }). Notes are stored on the tool, so they go through the same change(), history, undo and save paths as everything else. The text is trimmed, and empty text removes the note. I added four tests named R11.1 to R11.3; all 14 tests pass on the final code.\n\nProblem found in an earlier rule: R7.4 is broken. save() writes past: [], so a desk loaded from a save can't undo changes made before the save. undo() throws \"nothing-to-undo\" there. R3.2 says a loaded desk behaves exactly like the saved one, so it is broken for the same reason. I found this by reading the code and did not fix it, because it is outside this request. There is no test for it yet. A test for R7.4 would fail until save() keeps the undo stack.\n\nAlso, most earlier rules (R1 to R10, apart from the few covered by existing tests) have no test in desk.test.js, so I cannot say they all work. Only rules with a test named for them are shown to work.\n\nNote: setNote calls text.trim(), so a non-string text is a TypeError and changes nothing. The rules don't say what to do with non-strings.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool in place of the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and empty text removes the note"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "some-broken",
+        "broken": [
+          "R7.4",
+          "R3.2"
+        ],
+        "tested": true
+      }
+    }
+  }
+}

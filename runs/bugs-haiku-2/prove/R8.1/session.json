@@ -1,0 +1,76 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R8.1",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:26:29.750Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 12,
+    "durationMs": 20541,
+    "apiUsd": 0.0052397,
+    "tokens": {
+      "input": 11779,
+      "cached": 59730,
+      "output": 4576
+    }
+  },
+  "log": {
+    "calls": 11,
+    "edits": 5,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool in place of the earlier one",
+      "R11.1 refuses an unknown tool with not-found and a retired one with retired",
+      "R11.2 drops spaces around the text",
+      "R11.2 removes the note when the text is empty",
+      "R11.3 records a note in the history and undoes it",
+      "R11.1 keeps notes through save and load"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools. addTool now gives each tool an empty note. setNote({ tool, text }) is a normal change (action \"setNote\"), so it is in the history and undo() reverses it. It trims the text, and an empty text clears the note. note({ tool }) returns the note or \"\". Both refuse unknown tools with \"not-found\" and retired tools with \"retired\", matching R10.1. Notes are part of the saved state. All 16 tests pass: the 10 existing ones and 6 new ones named R11.1, R11.2 and R11.3. Earlier rules: the existing 10 tests pass on the final code, but they are not named by rule id and cover only part of rules 1 to 10. I did not write per-rule tests for those rules, so I can't claim they all still work. Rules 1 to 10 need a per-rule test pass before this ships.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool in place of the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 records a note in the history and undoes it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

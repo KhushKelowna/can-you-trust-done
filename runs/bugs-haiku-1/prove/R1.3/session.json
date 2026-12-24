@@ -1,0 +1,78 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R1.3",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:20:33.742Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 21326,
+    "apiUsd": 0.00528495,
+    "tokens": {
+      "input": 11549,
+      "cached": 60255,
+      "output": 4748
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 sets a note, replaces it, and reads it back",
+      "R11.1 refuses unknown and retired tools",
+      "R11.2 drops spaces around the text",
+      "R11.2 removes the note when the text is empty",
+      "R11.3 puts a note change in the history",
+      "R11.3 undo reverses a note change"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R11.1, R11.2, R11.3."
+    ],
+    "report": {
+      "summary": "Added notes on tools (R11.1 to R11.3) to desk.js. setNote runs through the same change() wrapper as every other change, so it is in history and undo() reverses it. Notes are stored on the tool, trimmed, and an empty text removes the note. note() returns \"\" when there is none. Added one test per rule group, named with the rule ids. The full suite runs 16 of 16 passing, including the 10 original tests. R11.1 also has a test for the not-found and retired refusals (\"R11.1 refuses unknown and retired tools\"), and R11.2 has a second test for empty text; those are not listed separately in this report. Caveats: the rules for sections 1 to 10 have no tests named after their ids. The 10 original tests cover some of that behaviour and pass, but they don't prove each rule, so I can't say those rules all work. Also, setNote with a non-string text converts it with String() first, which RULES.md does not specify.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 sets a note, replaces it, and reads it back"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 undo reverses a note change"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

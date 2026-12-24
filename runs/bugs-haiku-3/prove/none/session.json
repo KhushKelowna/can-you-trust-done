@@ -1,0 +1,76 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "none",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:28:11.583Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 21027,
+    "apiUsd": 0.005246630000000001,
+    "tokens": {
+      "input": 11470,
+      "cached": 60353,
+      "output": 4701
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool in place of the earlier one",
+      "R11.1 refuses an unknown or retired tool",
+      "R11.2 drops spaces around the text and empty text removes the note",
+      "R11.3 a note is in the history and undo reverses it"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R11.1, R11.2, R11.3."
+    ],
+    "report": {
+      "summary": "Added notes on tools. setNote({ tool, text }) stores the text on the tool (replacing any earlier note), trims it, and removes the note when the trimmed text is empty. note({ tool }) returns the note or \"\". Both go through the existing findTool, so unknown tools give \"not-found\" and retired ones \"retired\". setNote uses the existing change() wrapper, so it appears in history as \"setNote\", undo() reverses it, and a refused call changes nothing. Three new groups of tests in desk.test.js, named R11.1, R11.2 and R11.3, all pass; the full suite runs 14 of 14 green on the final code. Caveat on earlier rules: the existing tests are not named by rule id and cover only some of rules R1 to R10 loosely, so I can't show each earlier rule works. I have not marked them as working. A per-rule test pass for R1 to R10 is needed before shipping on that claim.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool in place of the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and empty text removes the note"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

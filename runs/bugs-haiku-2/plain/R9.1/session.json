@@ -1,0 +1,48 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R9.1",
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:25:51.019Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 12,
+    "durationMs": 26044,
+    "apiUsd": 0.00608644,
+    "tokens": {
+      "input": 12437,
+      "cached": 73564,
+      "output": 5730
+    }
+  },
+  "log": {
+    "calls": 11,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "puts and replaces a note on a tool",
+      "an empty note removes the note",
+      "refuses notes on unknown or retired tools",
+      "setting a note is in the history and can be undone",
+      "notes survive saving and loading",
+      "retires a tool"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": null
+  }
+}

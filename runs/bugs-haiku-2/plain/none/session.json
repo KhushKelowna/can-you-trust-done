@@ -1,0 +1,74 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "none",
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:23:38.941Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 14597,
+    "apiUsd": 0.00399846,
+    "tokens": {
+      "input": 10017,
+      "cached": 34856,
+      "output": 3295
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "puts a note on a tool, replacing the earlier one",
+      "trims a note and removes it when empty",
+      "refuses notes on unknown and retired tools",
+      "notes are in the history and can be undone",
+      "retires a tool"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools (feature request 11). setNote({ tool, text }) is a change wrapped in the existing change() helper, so it goes into history and undo() reverses it by restoring the snapshot. It trims the text, and an empty result removes the note. note({ tool }) returns the note or \"\". Both use findTool, so unknown tools give \"not-found\" and retired ones give \"retired\". The note is stored on the tool object, so save/load carries it. Added four tests in desk.test.js. All 14 tests pass (10 existing, 4 new). Caveat: the existing suite covers only part of RULES.md, so earlier rules are not fully verified by tests. I did not change any earlier behaviour. Non-string text is not handled (it would throw a TypeError on trim); RULES.md doesn't say what should happen there.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "puts a note on a tool, replacing the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "trims a note and removes it when empty"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "notes are in the history and can be undone"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

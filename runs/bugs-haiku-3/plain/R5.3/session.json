@@ -1,0 +1,76 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R5.3",
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:27:36.341Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 15917,
+    "apiUsd": 0.0042003,
+    "tokens": {
+      "input": 10328,
+      "cached": 35270,
+      "output": 3566
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "sets, replaces and reads a note",
+      "trims a note and an empty note removes it",
+      "refuses notes on unknown and retired tools",
+      "a note is in the history and can be undone",
+      "a refused note changes nothing",
+      "notes survive save and load",
+      "retires a tool"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools in desk.js. setNote({ tool, text }) stores the trimmed text on the tool, replacing any earlier note; empty text removes it. note({ tool }) returns the note or \"\". Both go through the same tool lookup as the other functions, so an unknown tool gives \"not-found\" and a retired one gives \"retired\". setNote is a normal change, so it goes in the history and undo() reverses it. Old saved desks load fine because a missing note reads as \"\". I added six tests in desk.test.js covering set/replace/read, trimming and removal, refusals, history and undo, a refused call changing nothing, and save/load. The full suite passes (16 of 16). Things for the lead: (1) note() also refuses retired tools with \"retired\", following R10.1's rule that any function given a retired tool refuses it; R11.1 doesn't say this outright, so please confirm. (2) setNote with a non-string text throws a plain TypeError, not a DeskError; the rules don't say what to do there and nothing is changed when it happens. (3) I could not edit RULES.md with my tools, so the R11 entries there are unchanged and no test names are recorded against them.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "sets, replaces and reads a note"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "trims a note and an empty note removes it"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "a note is in the history and can be undone"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}
