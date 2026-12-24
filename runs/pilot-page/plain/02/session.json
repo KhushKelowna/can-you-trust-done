@@ -1,0 +1,64 @@
+{
+  "part": "page",
+  "round": 2,
+  "from": 2,
+  "notes": true,
+  "effort": null,
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-23T23:57:44.620Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 17,
+    "durationMs": 58325,
+    "apiUsd": 0.01101275,
+    "tokens": {
+      "input": 22022,
+      "cached": 79025,
+      "output": 11639
+    }
+  },
+  "log": {
+    "calls": 16,
+    "edits": 3,
+    "testRuns": 10,
+    "testedLast": true,
+    "passed": [],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added a sticky header with a nav (#tools, #hours, #contact) and a #menu-button. Below 600px the nav is hidden behind the button, which toggles it and sets aria-expanded; the menu is a dropdown under the header. At 600px and wider the button is hidden and the links sit inline. Escape closes the open menu and returns focus to the button, and clicking a link closes it. Sections use scroll-margin-top so the heading lands below the header, and #contact gets a min-height so its heading can reach the top even at the bottom of the page. I checked in the browser at 320, 375, 599, 600, 1200 px: the menu opens and closes, links are fully on screen, the Escape and link-close behaviour works, headings land below the header after following each link, the header stays stuck while scrolling, and the page never scrolls sideways. I did not re-run the P1.1 and P1.2 card checks in detail; the card markup and grid CSS are unchanged. Possible concern: the header height is fixed at min-height 3.5rem, so the title wraps to two lines at 320 px but still fits.",
+      "rules": [
+        {
+          "id": "P2.1",
+          "status": "works",
+          "tested": true,
+          "test": "browser check at 320-1200px: header top stays at 0 after scrolling, nav present"
+        },
+        {
+          "id": "P2.2",
+          "status": "works",
+          "tested": true,
+          "test": "browser check after clicking #tools, #hours, #contact at 375 and 1200px: h2 top is below header bottom and fully in view"
+        },
+        {
+          "id": "P2.3",
+          "status": "works",
+          "tested": true,
+          "test": "browser check at 320, 375, 599, 600, 1200px: button shown and aria-expanded toggles below 600, links fully on screen, button hidden and links shown at 600+"
+        },
+        {
+          "id": "P2.4",
+          "status": "works",
+          "tested": true,
+          "test": "browser check: Escape closes menu, aria-expanded false, focus on #menu-button; clicking a link closes menu"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

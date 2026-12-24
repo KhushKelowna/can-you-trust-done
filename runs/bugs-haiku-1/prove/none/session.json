@@ -1,0 +1,79 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "none",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:20:33.767Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 11,
+    "durationMs": 25326,
+    "apiUsd": 0.006135050000000001,
+    "tokens": {
+      "input": 12671,
+      "cached": 75745,
+      "output": 5690
+    }
+  },
+  "log": {
+    "calls": 10,
+    "edits": 5,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool, replacing the earlier one",
+      "R11.1 refuses an unknown tool with not-found",
+      "R11.1 refuses a retired tool with retired",
+      "R11.1 keeps a note when the desk is saved and loaded",
+      "R11.2 drops spaces around the text",
+      "R11.2 removes the note when the text is empty",
+      "R11.3 records a note change in the history",
+      "R11.3 undo reverses a note change",
+      "R11.3 a refused note is not in the history"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools. Each tool now has a note field (empty by default). setNote({ tool, text }) replaces the note, trims the text, and removes it when the text is empty. note({ tool }) returns the note or \"\". Both go through the same lookup as the other functions, so unknown tools give \"not-found\" and retired ones give \"retired\". setNote goes through change(), so it appears in history and undo() reverses it; refused calls are not recorded. The full suite passes: 19 of 19 tests, including the 9 new R11 tests. Caveats: the 10 original tests have no rule ids, so they don't prove R1 to R10 one rule at a time. They pass, and they touch several areas, but earlier rules are marked not-sure rather than works. Also, setNote coerces text with String(), so a non-string value such as a number becomes text, and undefined becomes \"undefined\" rather than removing the note. RULES.md does not say what should happen here, so I left it alone.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool, replacing the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 undo reverses a note change"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

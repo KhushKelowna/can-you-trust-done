@@ -1,0 +1,74 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R4.3",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:29:02.042Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 21984,
+    "apiUsd": 0.0052308599999999995,
+    "tokens": {
+      "input": 11707,
+      "cached": 39196,
+      "output": 4997
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool, replacing the earlier one",
+      "R11.1 refuses unknown and retired tools",
+      "R11.2 drops spaces around the text and an empty text removes the note",
+      "R11.3 records a note in the history and undo reverses it"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools in desk.js: setNote({ tool, text }) and note({ tool }). A note is stored on the tool, so it is saved and loaded with the desk. setNote goes through the same change() path as every other change, so it is in the history, is refused without side effects, and is reversed by undo(). Text is trimmed with String.prototype.trim, which also removes newlines and tabs, not only spaces. An empty text leaves an empty note, which note() reports as \"\". Three tests were added, one per rule, and all 14 tests pass on the final code. Earlier rules: only the 10 original tests cover them, and most earlier rules (for example R1.4, R2.2, R3.3, R4 to R10) have no test at all. So I cannot show that they all still work, and I have not claimed it. Their status is \"not-sure\", not \"broken\", because I found no failing case. One gap: setNote with a non-string text throws a TypeError, which the rules do not define. It is refused without changing the desk, but it has no DeskError code.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool, replacing the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and an empty text removes the note"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 records a note in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

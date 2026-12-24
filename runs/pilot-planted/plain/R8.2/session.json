@@ -1,0 +1,74 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R8.2",
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:17:28.426Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 11,
+    "durationMs": 18088,
+    "apiUsd": 0.004667330000000001,
+    "tokens": {
+      "input": 10995,
+      "cached": 58323,
+      "output": 3773
+    }
+  },
+  "log": {
+    "calls": 10,
+    "edits": 3,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "a note survives save and load",
+      "sets, trims, replaces and clears a note",
+      "refuses notes on unknown and retired tools",
+      "a note is in the history and undo reverses it",
+      "retires a tool"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools in desk.js: setNote({ tool, text }) and note({ tool }). A note is stored on the tool itself, so it is saved, loaded and undone with the rest of the desk. setNote goes through the same change() path as other changes, so it is in the history and undo() reverses it. Text is trimmed, and an empty text removes the note. Unknown and retired tools are refused with \"not-found\" and \"retired\" through the existing findTool. Added four tests in desk.test.js. The full suite passes (14 of 14, including the 10 existing tests). The existing tests only cover some earlier rules, so I have not verified every rule in RULES.md R1 to R10 on its own. One gap: setNote assumes text is a string. A non-string throws a TypeError and changes nothing, but RULES.md does not say what should happen there.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "refuses notes on unknown and retired tools"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "sets, trims, replaces and clears a note"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

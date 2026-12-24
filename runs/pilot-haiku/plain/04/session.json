@@ -1,0 +1,77 @@
+{
+  "round": 4,
+  "arm": "plain",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:32:57.488Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 21986,
+    "apiUsd": 0.006136000000000001,
+    "tokens": {
+      "input": 14082,
+      "cached": 53330,
+      "output": 5575
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 4,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1: lend returns a due date seven days out and marks the tool out",
+      "R1.1: due date rolls over month and year boundaries",
+      "R1.2: giveBack marks the tool in again",
+      "R1.3: loans are listed earliest due first, ties in the order made",
+      "R1.4: not-found for unknown tool or member, changes nothing",
+      "R1.4: already-out when lending a tool that is out, changes nothing",
+      "R2.1: history lists every change newest first, named by function",
+      "R2.2: refused calls and read-only calls are not in the history",
+      "R1.4: not-out when returning a tool that is in, changes nothing",
+      "R3.1: save returns a string, and loading gives the same tools, members, loans and history",
+      "R3.1: saving an empty desk and loading it gives an empty desk",
+      "R3.2: a loaded desk carries on as the saved one would, including ids, loans and history",
+      "R3.2: refused calls on a loaded desk still change nothing",
+      "R3.3: changing values returned by the desk does not change the desk",
+      "R3.3: changing values from a loaded desk does not change the loaded desk or its saved text",
+      "R4.1: renew moves the due date seven days on from the current due date and returns it",
+      "R4.1: renew of a tool that is not out is refused with not-out, changes nothing",
+      "R4.2: a loan can be renewed twice, then renew-limit, and the next loan starts from zero",
+      "R4.2: renewal count survives save and load",
+      "R4.2: renew is in the history as a change",
+      "R4.3: a loan past its due date cannot be renewed, overdue; due today can"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added renew({ tool }) to desk.js. It is refused with not-found for an unknown tool, not-out for a tool that isn't out, overdue when the loan's due date is before today (due today is allowed), and renew-limit after two renewals. A successful renewal adds seven days to the current due date, returns it, and is logged in history as \"renew\". Each loan carries a renewal count, so a new loan starts at zero after giveBack, and the count survives save/load. loans() still returns only { tool, member, due }, so R1.3 output is unchanged. Loans saved before this change have no count and are treated as zero. Decisions to check: unknown tool gives not-found (consistent with R1.4); when a loan is both overdue and at the limit, overdue is reported first. Added 6 tests covering R4.1 to R4.3 and the save/load and history cases. All 22 tests pass on the final code.",
+      "rules": [
+        {
+          "id": "R4.1",
+          "status": "works",
+          "tested": true,
+          "test": "R4.1: renew moves the due date seven days on from the current due date and returns it"
+        },
+        {
+          "id": "R4.2",
+          "status": "works",
+          "tested": true,
+          "test": "R4.2: a loan can be renewed twice, then renew-limit, and the next loan starts from zero"
+        },
+        {
+          "id": "R4.3",
+          "status": "works",
+          "tested": true,
+          "test": "R4.3: a loan past its due date cannot be renewed, overdue; due today can"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R8.2",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:26:36.962Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 15,
+    "durationMs": 35615,
+    "apiUsd": 0.00953937,
+    "tokens": {
+      "input": 19702,
+      "cached": 114127,
+      "output": 8919
+    }
+  },
+  "log": {
+    "calls": 14,
+    "edits": 5,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool, replacing the old one",
+      "R11.1 refuses an unknown or retired tool",
+      "R11.2 drops spaces around the text and removes the note on empty text",
+      "R11.3 records a note in the history and undo reverses it"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R11.1, R11.2, R11.3."
+    ],
+    "report": {
+      "summary": "Added notes on tools (R11.1 to R11.3). Each tool now has a note field, empty by default. setNote({ tool, text }) replaces the note, trims the text, and an empty text clears it. It goes through the same change() path as everything else, so it is in the history and undo() reverses it. note({ tool }) returns the note or \"\". Unknown and retired tools are refused with \"not-found\" and \"retired\" for both functions. Three named tests cover the three rules; R11.1 has two tests (the replace test and the refusal test), and the first is listed below. The full suite passes (14 of 14). For the lead: (1) The existing tests in desk.test.js have no rule-ID names for R1 to R10, so I can't show those rules work by test; I only know the existing 10 tests pass. (2) A desk saved before this change has no note field; note() handles that by returning \"\", but I did not add a test for loading an old save.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool, replacing the old one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and removes the note on empty text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 records a note in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

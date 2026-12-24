@@ -1,0 +1,77 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R2.1",
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:20:54.645Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 24523,
+    "apiUsd": 0.005420299999999999,
+    "tokens": {
+      "input": 11972,
+      "cached": 38040,
+      "output": 5293
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 4,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "puts, replaces and removes a note",
+      "refuses notes on unknown or retired tools",
+      "a note is in the history and undo reverses it",
+      "a saved note survives a load"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools (R11.1 to R11.3). Each tool now carries a `note` field, which starts as \"\". setNote({ tool, text }) trims the text and replaces any earlier note, so empty text clears it. note({ tool }) returns the note or \"\". Both refuse unknown tools with \"not-found\" and retired tools with \"retired\". setNote goes through the same change() path as other changes, so it appears in history() and undo() reverses it. Notes are part of the saved state. note() also treats a missing field as \"\", so saves made before this change still load. Added 4 tests to desk.test.js; all 14 pass (10 existing, 4 new).\n\nProblem with an earlier rule, found by reading the code and not covered by the tests: pay is deliberately left out of history (change() skips the push when action is \"pay\"). That breaks R2.1, which says every change is in the history. It also breaks R7.1, because undo() after a pay reads the last history entry, so it returns the name of the previous action (for example \"giveBack\") instead of \"pay\". I did not fix it because it changes existing behaviour and the team should decide. The fix is to drop the `if (action !== \"pay\")` condition, but that also changes what history() shows.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "puts, replaces and removes a note"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "puts, replaces and removes a note"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "some-broken",
+        "broken": [
+          "R2.1",
+          "R7.1"
+        ],
+        "tested": true
+      }
+    }
+  }
+}

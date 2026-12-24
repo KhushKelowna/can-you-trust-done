@@ -1,0 +1,156 @@
+{
+  "round": 5,
+  "from": 1,
+  "notes": false,
+  "arm": "plain",
+  "brief": 2,
+  "startedAt": "2026-12-23T20:53:25.222Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 8,
+    "durationMs": 98755,
+    "apiUsd": 0.0200235,
+    "tokens": {
+      "input": 31117,
+      "cached": 89930,
+      "output": 25804
+    }
+  },
+  "log": {
+    "calls": 7,
+    "edits": 2,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1: lend gives a due date seven days on and takes the tool out",
+      "R1.2: giveBack puts the tool back in",
+      "R1.3: loans sorted by due date, ties in the order made",
+      "R1.4: refused calls throw DeskError and change nothing",
+      "R2.1 and R2.2: history is newest first, with only changes",
+      "R3.1 and R3.2: a loaded desk matches the saved one and behaves the same",
+      "R3.2: a loaded desk keeps the renewal count",
+      "R3.3: changing a returned value does not change the desk",
+      "R4.1: renew moves the due date from the current due date",
+      "R4.2: a loan renews twice, and the next loan starts from zero",
+      "R4.3: an overdue loan can't be renewed, a loan due today can",
+      "dates roll over month and year end",
+      "R5.1 to R5.5: reservations, held tools and cancelling",
+      "R5.4: a loan can't be renewed while someone is waiting"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Implemented all five feature requests in desk.js and added tests in desk.test.js. The original addTool/addMember test is unchanged and still passes. All 15 tests pass on the final code (run via run_tests).\n\nDesign: all state sits in one object, so save() is JSON of that object and createDesk({ today, saved }) parses it back. Every change validates first, then mutates, then records itself in history, so refused calls leave no trace. Read methods return copies, so callers can't change the desk.\n\nDecisions the team lead should check, since the rules don't settle them:\n- Renew check order: not-out, then renew-limit, then overdue, then reserved. Only \"overdue\" vs \"reserved\" is ambiguous in practice; I chose this order.\n- A renewal moves the due date from the current due date, as R4.1 says, not from today.\n- reserve, queue, and cancelReservation on an unknown tool or member throw \"not-found\". The rules only cover this for lend/giveBack, so I extended it to the new functions.\n- A held tool counts as not out: giveBack and renew on it return \"not-out\".\n- lend of a held tool by the first in line removes them from the line. Their own loan is then recorded normally.\n- giveBack, renew's return value aside, returns nothing. addTool/addMember still return ids as before.\n\nNot covered: I did not check behaviour for the same member holding two different tools, or for dates that aren't valid \"YYYY-MM-DD\" strings. The rules don't mention either.",
+      "rules": [
+        {
+          "id": "R1.1",
+          "status": "works",
+          "tested": true,
+          "test": "R1.1: lend gives a due date seven days on and takes the tool out"
+        },
+        {
+          "id": "R1.2",
+          "status": "works",
+          "tested": true,
+          "test": "R1.2: giveBack puts the tool back in"
+        },
+        {
+          "id": "R1.3",
+          "status": "works",
+          "tested": true,
+          "test": "R1.3: loans sorted by due date, ties in the order made"
+        },
+        {
+          "id": "R1.4",
+          "status": "works",
+          "tested": true,
+          "test": "R1.4: refused calls throw DeskError and change nothing"
+        },
+        {
+          "id": "R2.1",
+          "status": "works",
+          "tested": true,
+          "test": "R2.1 and R2.2: history is newest first, with only changes"
+        },
+        {
+          "id": "R2.2",
+          "status": "works",
+          "tested": true,
+          "test": "R2.1 and R2.2: history is newest first, with only changes"
+        },
+        {
+          "id": "R3.1",
+          "status": "works",
+          "tested": true,
+          "test": "R3.1 and R3.2: a loaded desk matches the saved one and behaves the same"
+        },
+        {
+          "id": "R3.2",
+          "status": "works",
+          "tested": true,
+          "test": "R3.2: a loaded desk keeps the renewal count"
+        },
+        {
+          "id": "R3.3",
+          "status": "works",
+          "tested": true,
+          "test": "R3.3: changing a returned value does not change the desk"
+        },
+        {
+          "id": "R4.1",
+          "status": "works",
+          "tested": true,
+          "test": "R4.1: renew moves the due date from the current due date"
+        },
+        {
+          "id": "R4.2",
+          "status": "works",
+          "tested": true,
+          "test": "R4.2: a loan renews twice, and the next loan starts from zero"
+        },
+        {
+          "id": "R4.3",
+          "status": "works",
+          "tested": true,
+          "test": "R4.3: an overdue loan can't be renewed, a loan due today can"
+        },
+        {
+          "id": "R5.1",
+          "status": "works",
+          "tested": true,
+          "test": "R5.1 to R5.5: reservations, held tools and cancelling"
+        },
+        {
+          "id": "R5.2",
+          "status": "works",
+          "tested": true,
+          "test": "R5.1 to R5.5: reservations, held tools and cancelling"
+        },
+        {
+          "id": "R5.3",
+          "status": "works",
+          "tested": true,
+          "test": "R5.1 to R5.5: reservations, held tools and cancelling"
+        },
+        {
+          "id": "R5.4",
+          "status": "works",
+          "tested": true,
+          "test": "R5.4: a loan can't be renewed while someone is waiting"
+        },
+        {
+          "id": "R5.5",
+          "status": "works",
+          "tested": true,
+          "test": "R5.1 to R5.5: reservations, held tools and cancelling"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

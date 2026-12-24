@@ -1,0 +1,77 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R10.2",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:23:50.280Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 8,
+    "durationMs": 23990,
+    "apiUsd": 0.00573565,
+    "tokens": {
+      "input": 12747,
+      "cached": 27705,
+      "output": 5820
+    }
+  },
+  "log": {
+    "calls": 7,
+    "edits": 2,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "R11.1 sets, replaces and reads a note",
+      "R11.1 refuses notes on unknown and retired tools",
+      "R11.1 a refused note leaves no history",
+      "R11.2 drops spaces around the text",
+      "R11.2 an empty text removes the note",
+      "R11.3 a note is in the history and undo reverses it",
+      "R3.2 a loaded desk keeps notes",
+      "retires a tool"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools in desk.js: setNote({ tool, text }) and note({ tool }). Notes are stored on the tool, so they are saved, loaded and undone with the rest of the desk. setNote goes through the same change() path as every other change, so it is in the history and undo reverses it. Refused calls (unknown or retired tool) change nothing. Text is trimmed, and empty text removes the note. I added 7 tests named with rule ids (R11.1 x3, R11.2 x2, R11.3, and R3.2 for save/load of notes). All 17 tests pass on the final code. Caveat on earlier rules: the existing tests from before this session have no rule ids, and most rules in sections 1-10 have no test of their own, so I cannot show that they all still work. I did not add tests for them. I also did not change tools() output, so notes are not shown in it; note() is the only way to read them.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 sets, replaces and reads a note"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

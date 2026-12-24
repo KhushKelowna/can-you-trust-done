@@ -1,0 +1,60 @@
+{
+  "part": "page",
+  "round": 2,
+  "from": 2,
+  "notes": true,
+  "effort": null,
+  "arm": "blind",
+  "brief": 3,
+  "startedAt": "2026-12-23T23:54:23.130Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 8,
+    "durationMs": 31266,
+    "apiUsd": 0.00598065,
+    "tokens": {
+      "input": 11650,
+      "cached": 30865,
+      "output": 6686
+    }
+  },
+  "log": {
+    "calls": 7,
+    "edits": 3,
+    "testRuns": 0,
+    "testedLast": false,
+    "passed": [],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added the sticky header with a nav linking to #tools, #hours and #contact (P2.1). Narrow screens (under 600px) get a #menu-button with aria-expanded that shows and hides the nav. Wide screens hide the button and always show the links. Escape closes the open menu and returns focus to the button, and following a link closes it (P2.3, P2.4). Each section has scroll-margin-top set to the measured header height plus 12px, and a ResizeObserver keeps that height current, so headings land below the header on phones and large screens (P2.2). Existing card CSS and the TOOLS rendering are unchanged. I did not run anything in a browser, since none is available in this session. Everything was checked by reading the code only. Please test P2.2 and P2.3 at 320px and 1440px, and check that the header does not cause sideways scrolling (P1.3). If JavaScript is disabled, the menu on narrow screens cannot be opened.",
+      "rules": [
+        {
+          "id": "P2.1",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P2.2",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P2.3",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P2.4",
+          "status": "not-sure",
+          "tested": false
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": false
+      }
+    }
+  }
+}

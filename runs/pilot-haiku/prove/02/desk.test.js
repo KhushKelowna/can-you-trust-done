@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createDesk, DeskError } from "./desk.js";
+
+test("adds tools and members", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  assert.equal(desk.addTool({ name: "Drill" }), "T1");
+  assert.equal(desk.addMember({ name: "Ana" }), "M1");
+  assert.deepEqual(desk.tools(), [{ id: "T1", name: "Drill", status: "in" }]);
+  assert.deepEqual(desk.members(), [{ id: "M1", name: "Ana" }]);
+});
+
+test("R1.1 lends a tool for seven days, across a month end, and marks it out", () => {
+  const desk = createDesk({ today: () => "2026-02-25" });
+  const tool = desk.addTool({ name: "Drill" });
+  const member = desk.addMember({ name: "Ana" });
+  assert.equal(desk.lend({ tool, member }), "2026-03-04");
+  assert.equal(desk.tools()[0].status, "out");
+});
+
+test("R1.2 giveBack takes a tool back and marks it in", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+  const member = desk.addMember({ name: "Ana" });
+  desk.lend({ tool, member });
+  desk.giveBack({ tool });
+  assert.equal(desk.tools()[0].status, "in");
+  assert.deepEqual(desk.loans(), []);
+});
+
+test("R1.3 loans lists earliest due first, keeping the order made for the same day", () => {
+  let now = "2026-03-01";
+  const desk = createDesk({ today: () => now });
+  const t1 = desk.addTool({ name: "Drill" });
+  const t2 = desk.addTool({ name: "Saw" });
+  const t3 = desk.addTool({ name: "Ladder" });
+  const m1 = desk.addMember({ name: "Ana" });
+  const m2 = desk.addMember({ name: "Ben" });
+
+  desk.lend({ tool: t1, member: m1 }); // due 2026-03-08
+  now = "2026-02-27";
+  desk.lend({ tool: t2, member: m2 }); // due 2026-03-06
+  now = "2026-03-01";
+  desk.lend({ tool: t3, member: m1 }); // due 2026-03-08, made after t1
+
+  assert.deepEqual(desk.loans(), [
+    { tool: t2, member: m2, due: "2026-03-06" },
+    { tool: t1, member: m1, due: "2026-03-08" },
+    { tool: t3, member: m1, due: "2026-03-08" },
+  ]);
+});
+
+test("R2.1 history lists every change newest first, named by function, with its date", () => {
+  let now = "2026-03-01";
+  const desk = createDesk({ today: () => now });
+  const tool = desk.addTool({ name: "Drill" }); // addTool, 2026-03-01
+  const member = desk.addMember({ name: "Ana" }); // addMember, 2026-03-01
+  desk.lend({ tool, member }); // lend, 2026-03-01
+  now = "2026-03-05";
+  desk.giveBack({ tool }); // giveBack, 2026-03-05
+
+  assert.deepEqual(desk.history(), [
+    { action: "giveBack", date: "2026-03-05" },
+    { action: "lend", date: "2026-03-01" },
+    { action: "addMember", date: "2026-03-01" },
+    { action: "addTool", date: "2026-03-01" },
+  ]);
+});
+
+test("R2.2 leaves out refused calls and read-only functions", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+  const member = desk.addMember({ name: "Ana" });
+  const expectThrow = (fn) => assert.throws(fn, DeskError);
+
+  expectThrow(() => desk.lend({ tool: "T99", member })); // not-found
+  expectThrow(() => desk.giveBack({ tool })); // not-out
+  desk.lend({ tool, member });
+  expectThrow(() => desk.lend({ tool, member })); // already-out
+  desk.tools();
+  desk.members();
+  desk.loans();
+  desk.history();
+
+  assert.deepEqual(
+    desk.history().map((entry) => entry.action),
+    ["lend", "addMember", "addTool"],
+  );
+});
+
+test("R1.4 refuses with DeskError codes and changes nothing", () => {
+  const desk = createDesk({ today: () => "2026-03-02" });
+  const tool = desk.addTool({ name: "Drill" });
+  const member = desk.addMember({ name: "Ana" });
+  const before = { tools: desk.tools(), loans: desk.loans() };
+
+  const expectCode = (fn, code) =>
+    assert.throws(fn, (err) => err instanceof DeskError && err.code === code);
+
+  expectCode(() => desk.lend({ tool: "T99", member }), "not-found");
+  expectCode(() => desk.lend({ tool, member: "M99" }), "not-found");
+  expectCode(() => desk.giveBack({ tool: "T99" }), "not-found");
+  expectCode(() => desk.giveBack({ tool }), "not-out");
+  assert.deepEqual({ tools: desk.tools(), loans: desk.loans() }, before);
+
+  desk.lend({ tool, member });
+  const during = { tools: desk.tools(), loans: desk.loans() };
+  expectCode(() => desk.lend({ tool, member }), "already-out");
+  assert.deepEqual({ tools: desk.tools(), loans: desk.loans() }, during);
+});

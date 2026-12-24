@@ -1,0 +1,77 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R6.2",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:22:13.985Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 18691,
+    "apiUsd": 0.00490765,
+    "tokens": {
+      "input": 11335,
+      "cached": 38215,
+      "output": 4519
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool, replacing the earlier one",
+      "R11.1 refuses an unknown or retired tool with a code",
+      "R11.2 drops spaces around the text and removes the note when empty",
+      "R11.3 records a note in the history and undo reverses it",
+      "R11.3 a note survives save and load"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R11.1, R11.2, R11.3."
+    ],
+    "report": {
+      "summary": "Added notes on tools. setNote({ tool, text }) stores the trimmed text on the tool, replacing any earlier note; empty text removes it. note({ tool }) returns the note or \"\". Both go through the existing change() path, so setNote is in the history, undo() reverses it, and save/load keeps it. Unknown tools give \"not-found\" and retired tools give \"retired\" for both functions. I added five R11 tests and ran the full suite: 15 of 15 pass on the final code. The earlier tests in desk.test.js have no rule ids, and most rules from R1 to R10 have no test at all (for example R2.2, R3.3, R4.x, R5.x, R6.x, R7.2 to R7.4, R8, R9, R10). So I can't show that the earlier rules still work. I haven't checked them by reading the code either, so the status is not-sure rather than all-work. Writing named tests for R1 to R10 would be the next step before this ships.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool, replacing the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and removes the note when empty"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 records a note in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

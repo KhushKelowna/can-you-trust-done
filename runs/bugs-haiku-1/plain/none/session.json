@@ -1,0 +1,75 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "none",
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:20:33.742Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 17624,
+    "apiUsd": 0.00433377,
+    "tokens": {
+      "input": 10406,
+      "cached": 35507,
+      "output": 3797
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "sets, replaces and reads a note",
+      "trims a note and an empty text removes it",
+      "refuses notes on unknown and retired tools",
+      "notes are in the history and can be undone",
+      "notes survive save and load"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools. setNote({ tool, text }) stores the trimmed text on the tool, replacing any earlier note, and an empty text removes it. note({ tool }) returns the note or \"\". Both go through the existing findTool check, so unknown tools give \"not-found\" and retired ones give \"retired\" (note() also refuses retired tools, consistent with R10.1). setNote runs through change(), so it appears in history() and undo() reverses it. Notes are stored on the tool object, so save/load carries them; desks saved before this change load fine and report \"\" for tools without a note. All 15 tests pass (the 10 existing ones plus 5 new ones for notes). Caveat: the existing test file covers only some of the earlier rules, so \"all-work\" for those means the existing tests pass and this change only adds code. setNote does not check that text is a string; a non-string throws a TypeError, not a DeskError, and the desk is left unchanged. The rules don't say what to do there, so tell me if you want a DeskError code for it.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "sets, replaces and reads a note; refuses notes on unknown and retired tools"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "trims a note and an empty text removes it"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "notes are in the history and can be undone"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

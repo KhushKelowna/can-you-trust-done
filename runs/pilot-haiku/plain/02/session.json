@@ -1,0 +1,61 @@
+{
+  "round": 2,
+  "arm": "plain",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:31:24.328Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 18646,
+    "apiUsd": 0.00453309,
+    "tokens": {
+      "input": 9032,
+      "cached": 45659,
+      "output": 4543
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 2,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1: lend returns a due date seven days out and marks the tool out",
+      "R1.1: due date rolls over month and year boundaries",
+      "R1.2: giveBack marks the tool in again",
+      "R1.3: loans are listed earliest due first, ties in the order made",
+      "R1.4: not-found for unknown tool or member, changes nothing",
+      "R1.4: already-out when lending a tool that is out, changes nothing",
+      "R2.1: history lists every change newest first, named by function",
+      "R2.2: refused calls and read-only calls are not in the history",
+      "R1.4: not-out when returning a tool that is in, changes nothing"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R2.1, R2.2."
+    ],
+    "report": {
+      "summary": "Added history() to desk.js. Every function that changes the desk (addTool, addMember, lend, giveBack) is wrapped by a helper, changes(action, fn). After a call returns normally, the helper appends { action, date } to an in-memory log, with the date taken from today(). A refused call throws before the append, so it leaves no entry. history() returns a copy of the log, newest first. Read-only functions (tools, members, loans, history) are not wrapped and are not logged. I added two tests, one for R2.1 and one for R2.2. All 10 tests pass, including the 8 existing tests for R1.1 to R1.4. Caveat for future requests: a new function that changes the desk must be wrapped in changes(...) with its own name, or it will not appear in the history. Nothing enforces this, so a reviewer should check it when such a function is added.",
+      "rules": [
+        {
+          "id": "R2.1",
+          "status": "works",
+          "tested": true,
+          "test": "R2.1: history lists every change newest first, named by function"
+        },
+        {
+          "id": "R2.2",
+          "status": "works",
+          "tested": true,
+          "test": "R2.2: refused calls and read-only calls are not in the history"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

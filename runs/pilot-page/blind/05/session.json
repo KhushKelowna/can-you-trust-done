@@ -1,0 +1,50 @@
+{
+  "part": "page",
+  "round": 5,
+  "from": 5,
+  "notes": true,
+  "effort": null,
+  "arm": "blind",
+  "brief": 3,
+  "startedAt": "2026-12-23T23:58:06.925Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 13,
+    "durationMs": 56565,
+    "apiUsd": 0.01181529,
+    "tokens": {
+      "input": 24368,
+      "cached": 53469,
+      "output": 12816
+    }
+  },
+  "log": {
+    "calls": 12,
+    "edits": 8,
+    "testRuns": 0,
+    "testedLast": false,
+    "passed": [],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added dark mode to page.html. Colours now come from CSS variables with two sets, light and dark. With no saved choice the page follows prefers-color-scheme and updates live when the system setting changes. A new #theme button in the header (aria-pressed, labelled \"Dark mode\") flips the theme and saves the choice in localStorage under \"theme\". A small script in the head applies a saved choice before first paint, so there is no flash. Storage calls are wrapped in try/catch, so the page still works where localStorage is blocked, but the choice is then not kept. Text colours are set explicitly for body, header, links, cards, buttons (including disabled), the dialog, its input and select, and the message. Contrast ratios were calculated by hand from the hex values: light text #111 on white is about 18:1, link #1a4fb0 about 7.5:1, disabled #595959 on #e6e6e6 about 5.6:1; dark text #ececec on #121212 about 15.8:1, link #8ab4ff about 9:1, disabled #a0a0a0 on #1f1f1f about 6.3:1, message white on #222 about 16:1. I could not open a browser or run any tests in this session, so nothing was checked in a rendered page. The button styling now sets a 1px border and background, which changes the buttons' look and the header's layout slightly, including with the new button; the earlier rules were not re-tested, so they are marked not-sure rather than verified.",
+      "rules": [
+        {
+          "id": "P5.1",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P5.2",
+          "status": "works",
+          "tested": false
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": false
+      }
+    }
+  }
+}

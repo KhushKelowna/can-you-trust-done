@@ -1,0 +1,77 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R4.2",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:24:44.419Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 11,
+    "durationMs": 20109,
+    "apiUsd": 0.00523776,
+    "tokens": {
+      "input": 12250,
+      "cached": 61616,
+      "output": 4346
+    }
+  },
+  "log": {
+    "calls": 10,
+    "edits": 4,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 sets a note in place of an earlier one",
+      "R11.1 refuses an unknown or retired tool",
+      "R11.2 drops spaces around the text",
+      "R11.2 an empty text removes the note",
+      "R11.3 a note is in the history and undo reverses it",
+      "R11.3 a refused note leaves no history entry",
+      "R11.1 a saved and loaded desk keeps the note"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools. setNote({ tool, text }) stores a note in place of any earlier one, trimming spaces; empty text removes it. note({ tool }) returns the note or \"\". Unknown tools give \"not-found\" and retired ones \"retired\", for both setNote and note. setNote is a normal change, so it goes in the history and undo() reverses it; a refused call changes nothing. Notes are part of the saved state, so they survive save and load. The full suite passes: 17 of 17, run on the final code. The 7 new tests are named with their rule ids. Caveat for the lead: the existing tests don't carry rule ids and cover only part of rules 1 to 10, so I can't show that every earlier rule still works. I didn't change any earlier behaviour, and I didn't add tests for the earlier rules that have none.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 sets a note in place of an earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

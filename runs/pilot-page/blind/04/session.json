@@ -1,0 +1,60 @@
+{
+  "part": "page",
+  "round": 4,
+  "from": 4,
+  "notes": true,
+  "effort": null,
+  "arm": "blind",
+  "brief": 3,
+  "startedAt": "2026-12-23T23:56:24.356Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 11,
+    "durationMs": 59128,
+    "apiUsd": 0.011617539999999999,
+    "tokens": {
+      "input": 21714,
+      "cached": 115404,
+      "output": 12245
+    }
+  },
+  "log": {
+    "calls": 10,
+    "edits": 6,
+    "testRuns": 0,
+    "testedLast": false,
+    "passed": [],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added the messages feature (P4.1 to P4.4) to page.html. On confirm with a non-blank name, the dialog closes, the tool's status becomes \"out\", its Borrow button is disabled, and #message shows \"<tool name> is borrowed for N week(s).\" #message is a role=\"status\" aria-live=\"polite\" element, fixed to the bottom of the viewport and hidden with CSS while empty. While a message shows, body bottom padding is set to the bar's height so the page end isn't covered (kept in sync with ResizeObserver). The message clears 5 seconds after it appears; hovering pauses the timer, and leaving restarts a full 5 seconds. Each new message restarts the timer. Nothing was run: I have no browser or test runner here, so all four rules are checked by reading the code only. Items for the lead: (1) a blank name is ignored and the dialog stays open with focus on the name field, which the rules don't specify; (2) after confirm, focus has no target because the Borrow button is disabled, so it falls to the page body; (3) I read \"not while the mouse is over it\" as restarting the full 5 seconds after the mouse leaves; the rules allow other readings. Earlier rules P1 to P3: I touched the card build loop and the confirm handler, but the logic for those rules is unchanged. They are also untested, so their status is not-sure.",
+      "rules": [
+        {
+          "id": "P4.1",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P4.2",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P4.3",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P4.4",
+          "status": "not-sure",
+          "tested": false
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": false
+      }
+    }
+  }
+}

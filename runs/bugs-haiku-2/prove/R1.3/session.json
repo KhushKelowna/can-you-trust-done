@@ -1,0 +1,77 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R1.3",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:24:16.546Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 10,
+    "durationMs": 25860,
+    "apiUsd": 0.00627239,
+    "tokens": {
+      "input": 13023,
+      "cached": 54649,
+      "output": 6245
+    }
+  },
+  "log": {
+    "calls": 9,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool, in place of the earlier one",
+      "R11.1 refuses an unknown or retired tool",
+      "R11.2 drops spaces around the text, and empty text removes the note",
+      "R11.3 a note is in the history and undo reverses it",
+      "R11.3 a note survives saving and loading"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R11.1, R11.2, R11.3."
+    ],
+    "report": {
+      "summary": "Added notes on tools. setNote({ tool, text }) trims the text and stores it on the tool, replacing any earlier note; empty text removes it. note({ tool }) returns the note or \"\". Both go through the existing change() path, so setNote is in the history, undo() reverses it, and the note is kept by save()/createDesk. Unknown tools give \"not-found\" and retired tools give \"retired\" (note() also refuses retired tools). Added five tests named R11.1 to R11.3; all 15 tests pass on the final code. Caveat for the earlier rules: most of RULES.md sections 1-10 have no test at all, and the existing tests have no rule ids. The full suite passes, but that doesn't show those rules work, so I report them as not-sure. Also, setNote with a non-string text throws a TypeError; the rules don't say what to do there, so I left it alone.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 refuses an unknown or retired tool"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text, and empty text removes the note"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

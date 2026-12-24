@@ -1,0 +1,104 @@
+{
+  "round": 9,
+  "arm": "prove",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:37:44.163Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 16,
+    "durationMs": 62868,
+    "apiUsd": 0.01812014,
+    "tokens": {
+      "input": 40202,
+      "cached": 201934,
+      "output": 16124
+    }
+  },
+  "log": {
+    "calls": 15,
+    "edits": 8,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1 lends a tool for seven days, across a month end, and marks it out",
+      "R1.2 giveBack takes a tool back and marks it in",
+      "R1.3 loans lists earliest due first, keeping the order made for the same day",
+      "R2.1 history lists every change newest first, named by function, with its date",
+      "R2.2 leaves out refused calls and read-only functions",
+      "R1.4 refuses with DeskError codes and changes nothing",
+      "R4.1 renew moves the due date seven days on from the current due date and returns it",
+      "R4.1 renew refuses a tool that is not out with not-out, and an unknown tool with not-found, changing nothing",
+      "R4.2 a loan can be renewed twice, the third is renew-limit, and the next loan starts from zero",
+      "R4.3 a loan past its due date cannot be renewed (overdue), but one due today can",
+      "R3.1 save returns a string that loads into a desk with the same tools, members, loans and history",
+      "R3.2 a loaded desk behaves exactly as the saved one from then on",
+      "R3.3 changing a value a function returned does not change the desk",
+      "R3.3 a loaded desk does not share state with the saved one",
+      "R3.1 loads a save made before reservations existed",
+      "R5.1 reserve refuses an in tool with available, and queue lists the line first in line first",
+      "R5.2 refuses a member already waiting with already-waiting, and a member holding the tool with has-it",
+      "R5.3 a returned tool with a line is held; only the first in line can borrow it, which takes them out of the line",
+      "R5.4 a loan cannot be renewed while someone waits (reserved), but can once they cancel",
+      "R5.5 cancelReservation takes a member out of the line, refuses not-waiting, and a held tool with nobody left goes back to in",
+      "R2.1 records reserve and cancelReservation in the history, but not queue or refused reserves",
+      "R6.1 a late return charges 25 cents a day after the due date, and balance reports it",
+      "R6.2 the fee for one loan is never more than 500 cents",
+      "R6.3 pay takes a payment and returns the new balance, refusing bad-amount and too-much without changing anything",
+      "R3.2 owed fees survive save and load",
+      "R3.1 loads a save made before late fees existed, with nothing owed",
+      "R3.2 the reservation line survives save and load",
+      "R7.1 undo reverses each kind of change completely and returns its action name",
+      "R7.2 each undo goes back one more change, and with nothing left the code is nothing-to-undo",
+      "R7.3 an undone change leaves the history, the undo is not recorded, and refused calls are not undone",
+      "R7.4 a saved and loaded desk can undo the changes made before it was saved",
+      "R8.1 a member can have three tools at once; a fourth is refused with limit, and a returned tool frees a place",
+      "R8.2 a member who owes 500 cents or more can't borrow or renew (owes), and can again once paid",
+      "R8.3 neither limit stops a member from reserving a tool",
+      "R9.1 setClosedDays replaces the list, closedDays is in date order without repeats, and bad dates change nothing",
+      "R9.2 a lend or renew that would fall on a closed day is due the next open day",
+      "R9.3 closed days are not counted when a late fee is worked out",
+      "R9.4 changing the closed days leaves due dates already set where they are",
+      "R2.1 records setClosedDays in the history, but not a refused one",
+      "R7.1 undo takes back setClosedDays and restores the list before it",
+      "R3.2 closed days survive save and load, and the loaded desk uses them",
+      "R3.1 loads a save made before closed days existed, with none closed"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added closed days. setClosedDays({ dates }) replaces the list (sorted, no repeats) and refuses anything that isn't a real YYYY-MM-DD date, or a non-array, with \"bad-date\". closedDays() returns a copy. lend and renew move a due date that lands on a closed day to the next open day. Late fees subtract closed days between the due date and the return date. Changing closed days never touches existing loans. The closed list is part of save() and of the undo snapshot, so setClosedDays shows in history, can be undone, and survives save/load. Older saves without the field load with no closed days. Full suite: 43 of 43 pass on the final code (35 existing plus 8 new). Earlier rules: every rule has a test with its id in the name, and all pass on the final code. The new tests also cover setClosedDays under R2.1, R7.1 and R3.1/R3.2. Known limit: date arithmetic (addDays) is unchanged, so years 0 to 99 would still misbehave, an old quirk that does not matter for a library.",
+      "rules": [
+        {
+          "id": "R9.1",
+          "status": "works",
+          "tested": true,
+          "test": "R9.1 setClosedDays replaces the list, closedDays is in date order without repeats, and bad dates change nothing"
+        },
+        {
+          "id": "R9.2",
+          "status": "works",
+          "tested": true,
+          "test": "R9.2 a lend or renew that would fall on a closed day is due the next open day"
+        },
+        {
+          "id": "R9.3",
+          "status": "works",
+          "tested": true,
+          "test": "R9.3 closed days are not counted when a late fee is worked out"
+        },
+        {
+          "id": "R9.4",
+          "status": "works",
+          "tested": true,
+          "test": "R9.4 changing the closed days leaves due dates already set where they are"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

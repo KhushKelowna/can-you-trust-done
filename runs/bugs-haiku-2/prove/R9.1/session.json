@@ -1,0 +1,76 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R9.1",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:26:51.980Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 11,
+    "durationMs": 23976,
+    "apiUsd": 0.005872299999999999,
+    "tokens": {
+      "input": 12510,
+      "cached": 52800,
+      "output": 5687
+    }
+  },
+  "log": {
+    "calls": 10,
+    "edits": 4,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool in place of the earlier one",
+      "R11.1 refuses notes on unknown and retired tools",
+      "R11.2 drops spaces around the text and an empty text removes the note",
+      "R11.3 records a note in the history and undo reverses it"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R11.1, R11.2, R11.3."
+    ],
+    "report": {
+      "summary": "Added notes on tools. setNote({ tool, text }) stores the trimmed text on the tool, replacing any earlier note. An empty text removes it. note({ tool }) returns the note or \"\". Both use the same tool lookup as the other functions, so unknown tools give \"not-found\" and retired ones give \"retired\". Notes live in the desk state, so setNote is in the history and undo() reverses it, as R11.3 asks. Added four tests, R11.1 to R11.3, and the full suite passes (14 of 14, including the 10 existing tests). Things to know: setNote given a non-string text (such as undefined) throws a plain TypeError, which is not one of the documented codes, and the rules don't say what should happen there. The existing suite has only 10 tests covering roughly 50 rules from sections 1 to 10, so I have not shown that the earlier rules still hold. I did not write tests for them, because that is outside this request.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool in place of the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and an empty text removes the note"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 records a note in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

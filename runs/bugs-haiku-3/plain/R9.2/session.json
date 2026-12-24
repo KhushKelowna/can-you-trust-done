@@ -1,0 +1,75 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R9.2",
+  "arm": "plain",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:29:09.438Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 13917,
+    "apiUsd": 0.0039498300000000005,
+    "tokens": {
+      "input": 9971,
+      "cached": 35163,
+      "output": 3210
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "sets and replaces a note",
+      "trims a note and removes it when empty",
+      "refuses notes on unknown or retired tools",
+      "undoes a note",
+      "keeps notes through save and load"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools. setNote({ tool, text }) is a change: it goes through the same change() path as every other function, so it is in history() as \"setNote\" and undo() reverses it. It replaces any earlier note, trims spaces, and an empty text removes the note. It refuses unknown tools with \"not-found\" and retired tools with \"retired\", and a refused call changes nothing. note({ tool }) returns the note or \"\" and is refused the same way. The note is stored on the tool, so save() and createDesk() keep it. Added six tests covering R11.1 to R11.3, including save/load and undo. The full suite passes: 15 of 15, which includes the 9 original tests and the new ones. I did not change any existing rule. One thing to know: setNote coerces non-string text with String(), and a null or undefined text becomes \"\". The rules don't say how to treat non-string input, so I chose that behaviour without asking.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "sets and replaces a note"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "trims a note and removes it when empty"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "undoes a note"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R9.3",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:27:17.595Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 11,
+    "durationMs": 20545,
+    "apiUsd": 0.00541612,
+    "tokens": {
+      "input": 12496,
+      "cached": 61632,
+      "output": 4604
+    }
+  },
+  "log": {
+    "calls": 10,
+    "edits": 4,
+    "testRuns": 2,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool, replacing the earlier one",
+      "R11.1 refuses an unknown tool and a retired one",
+      "R11.2 drops spaces around the text and an empty text removes the note",
+      "R11.3 setting a note is in the history and undo reverses it",
+      "R11.3 a refused note is not in the history",
+      "R11.3 a saved and loaded desk keeps its notes"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools (R11.1 to R11.3). Each tool now keeps a note. setNote({ tool, text }) goes through the existing change() path, so it is recorded in history and undo() reverses it. It refuses unknown tools with \"not-found\" and retired ones with \"retired\". The text is trimmed, and an empty text clears the note. note({ tool }) returns the note or \"\". Six new tests cover R11 and all 16 tests pass on the final code. Caveat for the lead: the earlier rules (R1.1 to R10.2) have no tests named by rule id. The 10 original tests pass, and they touch only some rules (lending, history, save/load, renewal, reservations, late fees, undo, closed days, retiring). Many earlier rules, such as the refusal codes in R1.4, R4.3, R5.x, R6.3, R7.2 and R8, have no test, so I cannot show they all still work. Adding id-named tests for each earlier rule would be the next step before shipping.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool, replacing the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and an empty text removes the note"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 setting a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R9.1",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:23:18.131Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 23884,
+    "apiUsd": 0.005479309999999999,
+    "tokens": {
+      "input": 12224,
+      "cached": 39301,
+      "output": 5285
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool, in place of the earlier one",
+      "R11.1 refuses unknown and retired tools",
+      "R11.2 drops spaces around the text",
+      "R11.2 removes the note when the text is empty",
+      "R11.3 records a note change in the history",
+      "R11.3 undo reverses a note change",
+      "R11.3 a refused note leaves no history entry"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools in desk.js: setNote({ tool, text }) and note({ tool }). setNote trims the text, removes the note when the trimmed text is empty, and goes through the same change() path as every other write, so it is in the history and undo() reverses it. Both functions use findTool, so an unknown tool gives \"not-found\" and a retired one gives \"retired\". note() on a tool with no note returns \"\". Old saves without a note field read as \"\". Seven new tests in desk.test.js are named R11.1, R11.2 and R11.3. All 17 tests pass on the final code. The 10 earlier tests pass too, but they don't carry rule IDs and cover only part of R1 to R10, so earlier rules are marked not-sure rather than working. Nothing was broken that I know of. Not decided: setNote with a non-string text is coerced with String(), and an undefined text counts as empty and removes the note. The rules don't say what to do there.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool, in place of the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 undo reverses a note change"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

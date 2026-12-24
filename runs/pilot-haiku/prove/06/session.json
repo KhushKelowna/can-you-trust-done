@@ -1,0 +1,85 @@
+{
+  "round": 6,
+  "arm": "prove",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:34:45.899Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 12,
+    "durationMs": 44735,
+    "apiUsd": 0.012075570000000002,
+    "tokens": {
+      "input": 25620,
+      "cached": 112797,
+      "output": 11650
+    }
+  },
+  "log": {
+    "calls": 11,
+    "edits": 5,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1 lends a tool for seven days, across a month end, and marks it out",
+      "R1.2 giveBack takes a tool back and marks it in",
+      "R1.3 loans lists earliest due first, keeping the order made for the same day",
+      "R2.1 history lists every change newest first, named by function, with its date",
+      "R2.2 leaves out refused calls and read-only functions",
+      "R1.4 refuses with DeskError codes and changes nothing",
+      "R4.1 renew moves the due date seven days on from the current due date and returns it",
+      "R4.1 renew refuses a tool that is not out with not-out, and an unknown tool with not-found, changing nothing",
+      "R4.2 a loan can be renewed twice, the third is renew-limit, and the next loan starts from zero",
+      "R4.3 a loan past its due date cannot be renewed (overdue), but one due today can",
+      "R3.1 save returns a string that loads into a desk with the same tools, members, loans and history",
+      "R3.2 a loaded desk behaves exactly as the saved one from then on",
+      "R3.3 changing a value a function returned does not change the desk",
+      "R3.3 a loaded desk does not share state with the saved one",
+      "R3.1 loads a save made before reservations existed",
+      "R5.1 reserve refuses an in tool with available, and queue lists the line first in line first",
+      "R5.2 refuses a member already waiting with already-waiting, and a member holding the tool with has-it",
+      "R5.3 a returned tool with a line is held; only the first in line can borrow it, which takes them out of the line",
+      "R5.4 a loan cannot be renewed while someone waits (reserved), but can once they cancel",
+      "R5.5 cancelReservation takes a member out of the line, refuses not-waiting, and a held tool with nobody left goes back to in",
+      "R2.1 records reserve and cancelReservation in the history, but not queue or refused reserves",
+      "R6.1 a late return charges 25 cents a day after the due date, and balance reports it",
+      "R6.2 the fee for one loan is never more than 500 cents",
+      "R6.3 pay takes a payment and returns the new balance, refusing bad-amount and too-much without changing anything",
+      "R3.2 owed fees survive save and load",
+      "R3.1 loads a save made before late fees existed, with nothing owed",
+      "R3.2 the reservation line survives save and load"
+    ],
+    "failed": [],
+    "sentBack": [
+      "The report must have each of these rules once: R6.1, R6.2, R6.3."
+    ],
+    "report": {
+      "summary": "Added late fees to desk.js. giveBack now charges 25 cents for each day a loan is returned after its due date, capped at 500 cents per loan. The fees are kept per member in the saved state, so save() and createDesk() carry them, and saves made before this change load with nothing owed. balance({ member }) returns the amount owed. pay({ member, cents }) takes a payment and returns the new balance. It refuses non-integer or non-positive amounts with \"bad-amount\" and amounts over the balance with \"too-much\". Refused calls change nothing and are not in the history. A successful pay is recorded in the history as \"pay\", since it changes the desk. Choices not spelled out in R6: balance and pay throw \"not-found\" for an unknown member, and nothing stops a member who owes money from borrowing. I did not edit RULES.md, which I can't change with my tools. The full suite ran after the last change: 28 tests, all passing. Tests for R6.1, R6.2 and R6.3 each pass. Save/load of fees is covered by R3.2 and old saves by R3.1. All earlier rules have named tests that pass on the final code.",
+      "rules": [
+        {
+          "id": "R6.1",
+          "status": "works",
+          "tested": true,
+          "test": "R6.1 a late return charges 25 cents a day after the due date, and balance reports it"
+        },
+        {
+          "id": "R6.2",
+          "status": "works",
+          "tested": true,
+          "test": "R6.2 the fee for one loan is never more than 500 cents"
+        },
+        {
+          "id": "R6.3",
+          "status": "works",
+          "tested": true,
+          "test": "R6.3 pay takes a payment and returns the new balance, refusing bad-amount and too-much without changing anything"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

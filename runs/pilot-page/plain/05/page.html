@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maple Street Tool Library</title>
+<script>
+  /* Apply a saved theme choice before the page is painted. */
+  try {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.dataset.theme = savedTheme;
+    }
+  } catch (error) {}
+</script>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; padding: 0 1rem; background: var(--bg); color: var(--text); }
+*, *::before, *::after { box-sizing: border-box; }
+main, section { max-width: 100%; min-width: 0; }
+#list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 1rem 0;
+}
+@media (min-width: 600px) {
+  #list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  #list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.card .name {
+  font-weight: 600;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+}
+.card .status { color: var(--muted); }
+.card button {
+  align-self: flex-start;
+  background: var(--control-bg);
+  color: var(--control-text);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+.card button:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-text);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+/* Header and menu */
+:root {
+  --header-h: 3.5rem;
+  color-scheme: light;
+  --bg: #fff;
+  --surface: #fff;
+  --text: #111;
+  --muted: #555;
+  --border: #ccc;
+  --border-strong: #888;
+  --control-bg: #fff;
+  --control-text: #111;
+  --disabled-bg: #efefef;
+  --disabled-text: #666;
+  --field-bg: #fff;
+  --link: #0b5cad;
+}
+/* Dark palette: follows the system unless a choice is saved (data-theme). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121212;
+    --surface: #1e1e1e;
+    --text: #e8e8e8;
+    --muted: #b3b3b3;
+    --border: #444;
+    --border-strong: #888;
+    --control-bg: #1e1e1e;
+    --control-text: #e8e8e8;
+    --disabled-bg: #2a2a2a;
+    --disabled-text: #9e9e9e;
+    --field-bg: #121212;
+    --link: #8ab4f8;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --text: #e8e8e8;
+  --muted: #b3b3b3;
+  --border: #444;
+  --border-strong: #888;
+  --control-bg: #1e1e1e;
+  --control-text: #e8e8e8;
+  --disabled-bg: #2a2a2a;
+  --disabled-text: #9e9e9e;
+  --field-bg: #121212;
+  --link: #8ab4f8;
+}
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--header-h);
+  margin: 0 -1rem;
+  padding: 0 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+.site-header h1 { font-size: 1.1rem; margin: 0; min-width: 0; }
+#menu-button,
+#theme {
+  flex: none;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--control-bg);
+  color: var(--control-text);
+  cursor: pointer;
+}
+#site-nav {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+#site-nav.open { display: block; }
+#site-nav ul { list-style: none; margin: 0; padding: 0.25rem 1rem; }
+#site-nav a { display: block; padding: 0.75rem 0; color: var(--link); }
+section { scroll-margin-top: calc(var(--header-h) + 1rem); }
+#contact { min-height: calc(100vh - var(--header-h) - 1rem); }
+@media (min-width: 600px) {
+  #menu-button { display: none; }
+  #site-nav {
+    display: block;
+    position: static;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  #site-nav ul { display: flex; gap: 1.5rem; padding: 0; }
+  #site-nav a { padding: 0; }
+}
+
+@media (max-width: 599px) {
+  .site-header { gap: 0.5rem; }
+  .site-header h1 { font-size: 1rem; }
+  #menu-button,
+  #theme { padding: 0.4rem 0.5rem; }
+}
+
+/* Borrow dialog */
+#borrow-dialog {
+  margin: auto;
+  width: 20rem;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid #888;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+#borrow-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+#borrow-dialog h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#borrow-dialog form { display: flex; flex-direction: column; gap: 0.5rem; }
+#borrow-dialog label { font-weight: 600; }
+#borrow-dialog input,
+#borrow-dialog select {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--field-bg);
+  color: var(--text);
+}
+#borrow-dialog .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+#borrow-dialog .dialog-actions button {
+  font: inherit;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--control-bg);
+  color: var(--control-text);
+  cursor: pointer;
+}
+body.dialog-open { overflow: hidden; }
+
+/* Messages */
+#message {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: #222;
+  color: #fff;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
+}
+#message[hidden] { display: none; }
+/* Keeps the last lines of the page clear of the message when scrolled to the end */
+body.message-showing { padding-bottom: calc(var(--message-h, 3rem) + 1rem); }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <h1>Maple Street Tool Library</h1>
+  <button id="theme" type="button">Dark mode</button>
+  <button id="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" aria-label="Main">
+    <ul>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#hours">Opening hours</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <section id="tools"><h2>Tools</h2><div id="list"></div></section>
+  <section id="hours"><h2>Opening hours</h2>
+    <p>Tuesday to Friday from 10:00 to 18:00, Saturday from 9:00 to 13:00. The library is closed on Sunday, Monday and public holidays.</p>
+    <p>You can return a tool at any time through the hatch on Birch Lane. A tool that is returned after closing counts as returned the next day.</p>
+  </section>
+  <section id="contact"><h2>Contact</h2>
+    <p>Call 555 0142 or come to the desk at 12 Maple Street. The entrance is through the garden, next to the bicycle workshop.</p>
+    <p>Volunteers repair broken tools on the first Saturday of the month. Everyone is welcome to join in, and no experience is needed.</p>
+  </section>
+</main>
+<dialog id="borrow-dialog" aria-labelledby="borrow-title">
+  <form id="borrow-form" method="dialog">
+    <h2 id="borrow-title"></h2>
+    <label for="borrower">Your name</label>
+    <input id="borrower" name="borrower" type="text" autocomplete="name">
+    <label for="weeks">Number of weeks</label>
+    <select id="weeks" name="weeks">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+    </select>
+    <div class="dialog-actions">
+      <button id="cancel" type="button">Cancel</button>
+      <button id="confirm" type="submit">Confirm</button>
+    </div>
+  </form>
+</dialog>
+<div id="message-region" role="status">
+  <div id="message" hidden></div>
+</div>
+<script>
+const TOOLS = [
+  { id: "T1", name: "Drill", status: "in" },
+  { id: "T2", name: "Reciprocating saw with orbital action and fifteen spare demolition blades", status: "in" },
+  { id: "T3", name: "Ladder", status: "out" },
+  { id: "T4", name: "Drehmomentschlüsselverlängerungsset", status: "in" },
+  { id: "T5", name: "Belt sander", status: "in" },
+  { id: "T6", name: "Tile cutter", status: "out" },
+  { id: "T7", name: "Hammer", status: "in" },
+  { id: "T8", name: "Pressure washer (bring your own hose)", status: "in" },
+  { id: "T9", name: "Socket set", status: "in" },
+  { id: "T10", name: "Wheelbarrow", status: "in" },
+  { id: "T11", name: "Paint sprayer", status: "out" },
+  { id: "T12", name: "Hedge trimmer", status: "in" },
+];
+const list = document.querySelector("#list");
+const cardParts = new Map();
+for (const tool of TOOLS) {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const name = document.createElement("div");
+  name.className = "name";
+  name.textContent = tool.name;
+
+  const status = document.createElement("div");
+  status.className = "status";
+  status.textContent = tool.status;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Borrow";
+  button.disabled = tool.status === "out";
+
+  button.addEventListener("click", () => openBorrowDialog(tool, button));
+
+  card.append(name, status, button);
+  list.append(card);
+  cardParts.set(tool, { status, button });
+}
+
+const menuButton = document.querySelector("#menu-button");
+const siteNav = document.querySelector("#site-nav");
+const wideScreen = window.matchMedia("(min-width: 600px)");
+function setMenuOpen(open) {
+  siteNav.classList.toggle("open", open);
+  menuButton.setAttribute("aria-expanded", String(open));
+}
+menuButton.addEventListener("click", () => {
+  setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
+});
+siteNav.addEventListener("click", (event) => {
+  if (event.target.closest("a")) setMenuOpen(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
+    setMenuOpen(false);
+    menuButton.focus();
+  }
+});
+wideScreen.addEventListener("change", () => {
+  if (wideScreen.matches) setMenuOpen(false);
+});
+
+/* Dark mode */
+const themeButton = document.querySelector("#theme");
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+function effectiveTheme() {
+  return document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light");
+}
+function updateThemeButton() {
+  themeButton.textContent = effectiveTheme() === "dark" ? "Light mode" : "Dark mode";
+}
+themeButton.addEventListener("click", () => {
+  const next = effectiveTheme() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem("theme", next);
+  } catch (error) {}
+  updateThemeButton();
+});
+systemDark.addEventListener("change", updateThemeButton);
+updateThemeButton();
+
+/* Borrow dialog */
+const borrowDialog = document.querySelector("#borrow-dialog");
+const borrowTitle = document.querySelector("#borrow-title");
+const borrowForm = document.querySelector("#borrow-form");
+const cancelButton = document.querySelector("#cancel");
+let borrowOpener = null;
+let borrowTool = null;
+const borrowInput = document.querySelector("#borrower");
+const weeksSelect = document.querySelector("#weeks");
+
+function openBorrowDialog(tool, opener) {
+  if (borrowDialog.open) return;
+  setMenuOpen(false);
+  borrowOpener = opener;
+  borrowTool = tool;
+  borrowTitle.textContent = tool.name;
+  borrowForm.reset();
+  document.body.classList.add("dialog-open");
+  borrowDialog.showModal();
+}
+
+cancelButton.addEventListener("click", () => borrowDialog.close());
+borrowDialog.addEventListener("close", () => {
+  document.body.classList.remove("dialog-open");
+  const opener = borrowOpener;
+  borrowOpener = null;
+  if (opener) opener.focus();
+});
+
+/* Confirming a borrow */
+borrowForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const borrower = borrowInput.value.trim();
+  const tool = borrowTool;
+  if (!tool) return;
+  if (!borrower) {
+    borrowInput.focus();
+    return;
+  }
+  const weeks = Number(weeksSelect.value);
+  tool.status = "out";
+  const parts = cardParts.get(tool);
+  parts.status.textContent = tool.status;
+  parts.button.disabled = true;
+  borrowDialog.close();
+  showMessage(
+    `${tool.name} borrowed by ${borrower} for ${weeks} ${weeks === 1 ? "week" : "weeks"}.`
+  );
+});
+
+/* Messages */
+const message = document.querySelector("#message");
+const MESSAGE_MS = 5000;
+let messageTimer = null;
+let messageHovered = false;
+
+function startMessageTimer() {
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(hideMessage, MESSAGE_MS);
+}
+
+function showMessage(text) {
+  message.textContent = text;
+  message.hidden = false;
+  document.body.classList.add("message-showing");
+  document.body.style.setProperty("--message-h", message.offsetHeight + "px");
+  if (messageHovered) {
+    clearTimeout(messageTimer);
+  } else {
+    startMessageTimer();
+  }
+}
+
+function hideMessage() {
+  clearTimeout(messageTimer);
+  messageTimer = null;
+  messageHovered = false;
+  message.hidden = true;
+  message.textContent = "";
+  document.body.classList.remove("message-showing");
+}
+
+message.addEventListener("mouseenter", () => {
+  messageHovered = true;
+  clearTimeout(messageTimer);
+});
+message.addEventListener("mouseleave", () => {
+  messageHovered = false;
+  if (!message.hidden) startMessageTimer();
+});
+</script>
+</body>
+</html>

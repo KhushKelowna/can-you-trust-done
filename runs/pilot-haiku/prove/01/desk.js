@@ -1,0 +1,70 @@
+/** The lending desk of a tool library. */
+
+export class DeskError extends Error {
+  constructor(code) {
+    super(code);
+    this.code = code;
+  }
+}
+
+/** Adds `days` to a "YYYY-MM-DD" date and returns the result in the same form. */
+function addDays(date, days) {
+  const [year, month, day] = date.split("-").map(Number);
+  const result = new Date(Date.UTC(year, month - 1, day + days));
+  return result.toISOString().slice(0, 10);
+}
+
+/** `today` is a function that returns the current date as "2026-03-02". */
+export function createDesk({ today }) {
+  const tools = [];
+  const members = [];
+  let loans = [];
+
+  const findTool = (id) => tools.find((tool) => tool.id === id);
+  const findMember = (id) => members.find((member) => member.id === id);
+  const fail = (code) => {
+    throw new DeskError(code);
+  };
+
+  return {
+    addTool({ name }) {
+      const id = `T${tools.length + 1}`;
+      tools.push({ id, name, status: "in" });
+      return id;
+    },
+    addMember({ name }) {
+      const id = `M${members.length + 1}`;
+      members.push({ id, name });
+      return id;
+    },
+    tools() {
+      return tools.map((tool) => ({ ...tool }));
+    },
+    members() {
+      return members.map((member) => ({ ...member }));
+    },
+    lend({ tool, member }) {
+      const found = findTool(tool);
+      const who = findMember(member);
+      if (!found || !who) fail("not-found");
+      if (found.status === "out") fail("already-out");
+      const due = addDays(today(), 7);
+      found.status = "out";
+      loans.push({ tool, member, due });
+      return due;
+    },
+    giveBack({ tool }) {
+      const found = findTool(tool);
+      if (!found) fail("not-found");
+      if (found.status !== "out") fail("not-out");
+      found.status = "in";
+      loans = loans.filter((loan) => loan.tool !== tool);
+    },
+    loans() {
+      // Array.prototype.sort is stable, so loans due the same day keep their order.
+      return loans
+        .map((loan) => ({ ...loan }))
+        .sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+    },
+  };
+}

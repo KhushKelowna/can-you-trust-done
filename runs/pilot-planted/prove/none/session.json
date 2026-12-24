@@ -1,0 +1,77 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "none",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:17:54.081Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 12,
+    "durationMs": 20441,
+    "apiUsd": 0.005393050000000001,
+    "tokens": {
+      "input": 13461,
+      "cached": 49505,
+      "output": 4414
+    }
+  },
+  "log": {
+    "calls": 11,
+    "edits": 4,
+    "testRuns": 3,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 puts a note on a tool in place of the earlier one",
+      "R11.1 refuses unknown and retired tools",
+      "R11.2 drops spaces around the text",
+      "R11.2 an empty text removes the note",
+      "R11.3 setting a note is in the history and undo reverses it",
+      "R11.3 a refused note is not in the history",
+      "R11.3 a saved and loaded desk keeps notes"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools (R11.1 to R11.3). setNote({ tool, text }) stores the trimmed text on the tool, replacing any earlier note; an empty text removes it. note({ tool }) returns the note or \"\". Unknown tools give \"not-found\" and retired ones \"retired\", and refused calls leave no history entry. Setting a note goes through the existing change() path, so it is in history() and undo() reverses it. Saving and loading keeps notes. The full suite passes on the final code: 17 tests, the 10 original ones plus 7 new ones named with their rule ids. Caveat: the original 10 tests have no rule ids, and most earlier rules (R1.4, R2.2, R3.3, R4.2 to R4.3, R5.1 to R5.5, R6.2 to R6.3, R7.2 to R7.4, R8.1 to R8.3, R9.1 to R9.4, R10.1 to R10.2) have no test of their own. I found no failures in them, but I have not shown they work, so I have not claimed they do.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool in place of the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 setting a note is in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

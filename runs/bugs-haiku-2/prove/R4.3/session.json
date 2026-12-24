@@ -1,0 +1,75 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R4.3",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:25:06.168Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 8,
+    "durationMs": 17329,
+    "apiUsd": 0.0042838799999999995,
+    "tokens": {
+      "input": 10433,
+      "cached": 35928,
+      "output": 3678
+    }
+  },
+  "log": {
+    "calls": 7,
+    "edits": 2,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "R11.1 puts a note on a tool, replacing the earlier one",
+      "R11.1 refuses an unknown tool with not-found and a retired one with retired",
+      "R11.2 drops spaces around the text",
+      "R11.2 removes the note when the text is empty",
+      "R11.3 records a note in the history and undo reverses it",
+      "retires a tool"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools. setNote({ tool, text }) stores the note on the tool, replacing any earlier one; text is trimmed, and empty text removes the note. note({ tool }) returns the note or \"\". Both go through the same tool lookup as the other functions, so unknown tools give \"not-found\" and retired tools give \"retired\". setNote is a normal change, so it goes into the history and undo() reverses it, with no change to the undo or save code. I added five tests for R11.1 to R11.3 and the full suite passes (15 of 15). Caveat for earlier rules: only a few existing tests carry a rule id, and many rules in RULES.md (for example R1.4, R2.2, R3.3, R4.2 to R4.3, R5, R6, R7.2 to R7.4, R8, R9, R10) have no test of their own. I did not write those, so I cannot show they still work, and I have marked the earlier status not-sure rather than all-work. Notes are kept in the saved file as part of each tool, so they survive save and load, but no test checks that yet.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool, replacing the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 records a note in the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R8.1",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:22:57.345Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 18883,
+    "apiUsd": 0.00465576,
+    "tokens": {
+      "input": 10966,
+      "cached": 37306,
+      "output": 4181
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 3,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "retires a tool",
+      "R11.1 sets, replaces and reads a note, refusing unknown and retired tools",
+      "R11.2 drops spaces around the text and removes the note when the text is empty",
+      "R11.3 records a note change in history and undo reverses it",
+      "R11.3 keeps a note through save and load"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added notes on tools to desk.js: setNote({ tool, text }) and note({ tool }). setNote replaces any earlier note, trims spaces, and removes the note when the text is empty. Both refuse unknown tools with \"not-found\" and retired tools with \"retired\". Setting a note goes through the existing change() path, so it is in history and undo() reverses it. Notes are stored on the tool, so save/load keeps them. Added four tests named R11.1, R11.2 and two R11.3 tests. The full suite runs 14/14 passing on the final code. Caveat for the lead: the existing 10 tests are not named after rule ids and don't cover every earlier rule (for example R4.3, R5.3, R6.2, R8.x, R9.2, R10.2 have no test at all). So I can't show that every earlier rule still works; I only know the existing tests still pass. Those rules need named tests before this ships.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 sets, replaces and reads a note, refusing unknown and retired tools"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and removes the note when the text is empty"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 records a note change in history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

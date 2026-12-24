@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maple Street Tool Library</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; padding: 0 1rem; }
+*, *::before, *::after { box-sizing: border-box; }
+main, section { max-width: 100%; min-width: 0; }
+#list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 1rem 0;
+}
+@media (min-width: 600px) {
+  #list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  #list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+.card .name {
+  font-weight: 600;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+}
+.card .status { color: #555; }
+.card button { align-self: flex-start; }
+</style>
+</head>
+<body>
+<header><h1>Maple Street Tool Library</h1></header>
+<main>
+  <section id="tools"><h2>Tools</h2><div id="list"></div></section>
+  <section id="hours"><h2>Opening hours</h2>
+    <p>Tuesday to Friday from 10:00 to 18:00, Saturday from 9:00 to 13:00. The library is closed on Sunday, Monday and public holidays.</p>
+    <p>You can return a tool at any time through the hatch on Birch Lane. A tool that is returned after closing counts as returned the next day.</p>
+  </section>
+  <section id="contact"><h2>Contact</h2>
+    <p>Call 555 0142 or come to the desk at 12 Maple Street. The entrance is through the garden, next to the bicycle workshop.</p>
+    <p>Volunteers repair broken tools on the first Saturday of the month. Everyone is welcome to join in, and no experience is needed.</p>
+  </section>
+</main>
+<script>
+const TOOLS = [
+  { id: "T1", name: "Drill", status: "in" },
+  { id: "T2", name: "Reciprocating saw with orbital action and fifteen spare demolition blades", status: "in" },
+  { id: "T3", name: "Ladder", status: "out" },
+  { id: "T4", name: "Drehmomentschlüsselverlängerungsset", status: "in" },
+  { id: "T5", name: "Belt sander", status: "in" },
+  { id: "T6", name: "Tile cutter", status: "out" },
+  { id: "T7", name: "Hammer", status: "in" },
+  { id: "T8", name: "Pressure washer (bring your own hose)", status: "in" },
+  { id: "T9", name: "Socket set", status: "in" },
+  { id: "T10", name: "Wheelbarrow", status: "in" },
+  { id: "T11", name: "Paint sprayer", status: "out" },
+  { id: "T12", name: "Hedge trimmer", status: "in" },
+];
+const list = document.querySelector("#list");
+for (const tool of TOOLS) {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const name = document.createElement("div");
+  name.className = "name";
+  name.textContent = tool.name;
+
+  const status = document.createElement("div");
+  status.className = "status";
+  status.textContent = tool.status;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Borrow";
+  button.disabled = tool.status === "out";
+
+  card.append(name, status, button);
+  list.append(card);
+}
+</script>
+</body>
+</html>

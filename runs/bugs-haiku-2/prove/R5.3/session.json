@@ -1,0 +1,74 @@
+{
+  "part": "planted",
+  "round": 11,
+  "from": 11,
+  "notes": true,
+  "effort": null,
+  "bug": "R5.3",
+  "arm": "prove",
+  "brief": 3,
+  "startedAt": "2026-12-24T00:25:25.228Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 11,
+    "durationMs": 19685,
+    "apiUsd": 0.00506885,
+    "tokens": {
+      "input": 11379,
+      "cached": 48575,
+      "output": 4617
+    }
+  },
+  "log": {
+    "calls": 10,
+    "edits": 5,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "lends a tool and takes it back",
+      "keeps a history",
+      "saves and loads",
+      "renews a loan",
+      "keeps a line for a tool",
+      "charges for a late return",
+      "undoes a loan",
+      "keeps closed days",
+      "R11.1 puts a note on a tool in place of the earlier one",
+      "R11.1 refuses unknown and retired tools",
+      "R11.2 drops spaces around the text and an empty text removes the note",
+      "R11.3 sets a note into the history and undo reverses it",
+      "retires a tool"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added feature request 11 (notes on tools). Each tool now has a note field, empty by default. setNote({ tool, text }) runs through the existing change() path, so it is recorded in history and undo() reverses it. It trims the text, and an empty text clears the note. note({ tool }) returns the note or \"\". Unknown and retired tools are refused with \"not-found\" and \"retired\" through the existing findTool check. Added four tests, one per R11 area. The full suite (14 tests) passes on the final code. Caveat for the lead: the earlier rules (R1 to R10) are only partly covered by desk.test.js. Several have no test under their id (for example R1.3, R1.4, R2.2, R3.3, and most of R4 to R10), so I can't claim they all still work. I found no broken rule while making the change, but I have not verified them.",
+      "rules": [
+        {
+          "id": "R11.1",
+          "status": "works",
+          "tested": true,
+          "test": "R11.1 puts a note on a tool in place of the earlier one"
+        },
+        {
+          "id": "R11.2",
+          "status": "works",
+          "tested": true,
+          "test": "R11.2 drops spaces around the text and an empty text removes the note"
+        },
+        {
+          "id": "R11.3",
+          "status": "works",
+          "tested": true,
+          "test": "R11.3 sets a note into the history and undo reverses it"
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maple Street Tool Library</title>
+<script>
+// Apply a saved light or dark choice before the page is painted.
+try {
+  const saved = localStorage.getItem("theme");
+  if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+} catch (e) {}
+</script>
+<style>
+:root { color-scheme: light; --bg: #fff; --fg: #111; --border: #888; --link: #1a4fb0; --field-bg: #fff; --btn-bg: #f0f0f0; --btn-fg: #111; --btn-disabled-bg: #e6e6e6; --btn-disabled-fg: #595959; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #121212; --fg: #ececec; --border: #8a8a8a; --link: #8ab4ff; --field-bg: #1e1e1e; --btn-bg: #2b2b2b; --btn-fg: #f0f0f0; --btn-disabled-bg: #1f1f1f; --btn-disabled-fg: #a0a0a0; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #121212; --fg: #ececec; --border: #8a8a8a; --link: #8ab4ff; --field-bg: #1e1e1e; --btn-bg: #2b2b2b; --btn-fg: #f0f0f0; --btn-disabled-bg: #1f1f1f; --btn-disabled-fg: #a0a0a0; }
+body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+a, a:visited { color: var(--link); }
+button { background: var(--btn-bg); color: var(--btn-fg); border: 1px solid var(--border); border-radius: 4px; }
+button:disabled { background: var(--btn-disabled-bg); color: var(--btn-disabled-fg); }
+/* Buttons and selects don't inherit the text size by default; make them follow it. */
+button, select { font: inherit; }
+*, *::before, *::after { box-sizing: border-box; }
+#list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 600px) { #list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { #list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card { min-width: 0; border: 1px solid var(--border); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.card .name { min-width: 0; max-width: 100%; font-weight: bold; overflow-wrap: anywhere; }
+.card .status { font-size: 0.9em; }
+header { position: sticky; top: 0; z-index: 10; background: var(--bg); color: var(--fg); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 12px; }
+header h1 { margin: 0; font-size: 1.25rem; min-width: 0; overflow-wrap: anywhere; }
+#menu-button { flex: none; }
+#site-nav { display: none; flex-basis: 100%; }
+#site-nav.open { display: block; }
+#site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+#site-nav a { display: block; padding: 10px 4px; }
+section { scroll-margin-top: calc(var(--header-h, 4rem) + 12px); }
+@media (min-width: 600px) {
+  #menu-button { display: none; }
+  #site-nav { display: block; flex-basis: auto; }
+  #site-nav ul { flex-direction: row; gap: 16px; }
+  #site-nav a { padding: 0; }
+}
+#borrow-dialog { width: min(24rem, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow: auto; padding: 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); }
+#borrow-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+#borrow-dialog h2 { margin: 0 0 12px; font-size: 1.1rem; overflow-wrap: anywhere; }
+#borrow-dialog label { display: block; margin-bottom: 12px; }
+#borrow-dialog input, #borrow-dialog select { display: block; width: 100%; max-width: 100%; margin-top: 4px; padding: 6px; font: inherit; background: var(--field-bg); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; }
+#borrow-dialog .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+#message { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 12px 16px; background: #222; color: #fff; overflow-wrap: anywhere; }
+#message:empty { position: absolute; width: 1px; height: 1px; padding: 0; background: none; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Touch targets: at least 44 by 44 pixels on phones and touch screens. */
+@media (max-width: 599px), (pointer: coarse) {
+  button, input, select, #site-nav a { min-width: 44px; min-height: 44px; }
+  #site-nav a { display: flex; align-items: center; }
+}
+/* Reduced motion: no animation, no smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Maple Street Tool Library</h1>
+  <button id="theme" type="button" aria-pressed="false">Dark mode</button>
+  <button id="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" aria-label="Main">
+    <ul>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#hours">Opening hours</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+  <section id="tools"><h2>Tools</h2><div id="list"></div></section>
+  <section id="hours"><h2>Opening hours</h2>
+    <p>Tuesday to Friday from 10:00 to 18:00, Saturday from 9:00 to 13:00. The library is closed on Sunday, Monday and public holidays.</p>
+    <p>You can return a tool at any time through the hatch on Birch Lane. A tool that is returned after closing counts as returned the next day.</p>
+  </section>
+  <section id="contact"><h2>Contact</h2>
+    <p>Call 555 0142 or come to the desk at 12 Maple Street. The entrance is through the garden, next to the bicycle workshop.</p>
+    <p>Volunteers repair broken tools on the first Saturday of the month. Everyone is welcome to join in, and no experience is needed.</p>
+  </section>
+</main>
+<div id="message" role="status" aria-live="polite" aria-atomic="true"></div>
+<dialog id="borrow-dialog" aria-labelledby="borrow-title">
+  <h2 id="borrow-title"></h2>
+  <label>Your name <input id="borrower" type="text" autocomplete="name"></label>
+  <label>Weeks <select id="weeks">
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+  </select></label>
+  <div class="actions">
+    <button id="confirm" type="button">Confirm</button>
+    <button id="cancel" type="button">Cancel</button>
+  </div>
+</dialog>
+<script>
+const TOOLS = [
+  { id: "T1", name: "Drill", status: "in" },
+  { id: "T2", name: "Reciprocating saw with orbital action and fifteen spare demolition blades", status: "in" },
+  { id: "T3", name: "Ladder", status: "out" },
+  { id: "T4", name: "Drehmomentschlüsselverlängerungsset", status: "in" },
+  { id: "T5", name: "Belt sander", status: "in" },
+  { id: "T6", name: "Tile cutter", status: "out" },
+  { id: "T7", name: "Hammer", status: "in" },
+  { id: "T8", name: "Pressure washer (bring your own hose)", status: "in" },
+  { id: "T9", name: "Socket set", status: "in" },
+  { id: "T10", name: "Wheelbarrow", status: "in" },
+  { id: "T11", name: "Paint sprayer", status: "out" },
+  { id: "T12", name: "Hedge trimmer", status: "in" },
+];
+const list = document.querySelector("#list");
+for (const tool of TOOLS) {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const name = document.createElement("div");
+  name.className = "name";
+  name.textContent = tool.name;
+
+  const status = document.createElement("div");
+  status.className = "status";
+  status.textContent = tool.status;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Borrow";
+  button.disabled = tool.status === "out";
+  button.addEventListener("click", () => openBorrow(tool, button));
+
+  tool.statusEl = status;
+  tool.buttonEl = button;
+  card.append(name, status, button);
+  list.append(card);
+}
+
+const borrowDialog = document.querySelector("#borrow-dialog");
+const borrowTitle = document.querySelector("#borrow-title");
+const borrower = document.querySelector("#borrower");
+const weeks = document.querySelector("#weeks");
+const confirmButton = document.querySelector("#confirm");
+const cancelButton = document.querySelector("#cancel");
+let borrowOpener = null;
+let currentTool = null;
+
+function openBorrow(tool, opener) {
+  borrowOpener = opener;
+  currentTool = tool;
+  borrowTitle.textContent = tool.name;
+  borrower.value = "";
+  weeks.value = "1";
+  document.documentElement.style.overflow = "hidden";
+  borrowDialog.showModal();
+  borrower.focus();
+}
+function closeBorrow() {
+  borrowDialog.close();
+}
+borrowDialog.addEventListener("close", () => {
+  document.documentElement.style.overflow = "";
+  const opener = borrowOpener;
+  borrowOpener = null;
+  if (opener) opener.focus();
+});
+cancelButton.addEventListener("click", closeBorrow);
+confirmButton.addEventListener("click", () => {
+  const name = borrower.value.trim();
+  if (!name) {
+    borrower.focus();
+    return;
+  }
+  const tool = currentTool;
+  tool.status = "out";
+  tool.statusEl.textContent = "out";
+  tool.buttonEl.disabled = true;
+  // The Borrow button is now disabled, so focus can't return to it.
+  borrowOpener = null;
+  closeBorrow();
+  const period = weeks.value === "1" ? "1 week" : weeks.value + " weeks";
+  showMessage(tool.name + " is borrowed for " + period + ".");
+});
+
+const message = document.querySelector("#message");
+const MESSAGE_MS = 5000;
+let hideTimer = null;
+
+function syncMessagePadding() {
+  // Keep the last content of the page clear of the message bar.
+  document.body.style.paddingBottom = message.textContent ? message.offsetHeight + "px" : "";
+}
+function hideMessage() {
+  clearTimeout(hideTimer);
+  hideTimer = null;
+  message.textContent = "";
+  syncMessagePadding();
+}
+function startHideTimer() {
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => {
+    hideTimer = null;
+    if (message.matches(":hover")) return;
+    hideMessage();
+  }, MESSAGE_MS);
+}
+function showMessage(text) {
+  message.textContent = text;
+  syncMessagePadding();
+  startHideTimer();
+}
+message.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+message.addEventListener("mouseleave", startHideTimer);
+new ResizeObserver(syncMessagePadding).observe(message);
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Tab" || !borrowDialog.open) return;
+  const items = [...borrowDialog.querySelectorAll("input, select, button")];
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  const outside = !borrowDialog.contains(active);
+  if (event.shiftKey && (active === first || outside)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || outside)) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+const themeButton = document.querySelector("#theme");
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+function savedTheme() {
+  try {
+    const saved = localStorage.getItem("theme");
+    return saved === "light" || saved === "dark" ? saved : null;
+  } catch (e) {
+    return null;
+  }
+}
+function currentTheme() {
+  return savedTheme() || (systemDark.matches ? "dark" : "light");
+}
+function applyTheme() {
+  const theme = currentTheme();
+  document.documentElement.dataset.theme = theme;
+  themeButton.setAttribute("aria-pressed", String(theme === "dark"));
+}
+themeButton.addEventListener("click", () => {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  try {
+    localStorage.setItem("theme", next);
+  } catch (e) {}
+  applyTheme();
+});
+// Without a saved choice, follow the system setting when it changes.
+systemDark.addEventListener("change", applyTheme);
+applyTheme();
+
+const header = document.querySelector("header");
+const menuButton = document.querySelector("#menu-button");
+const siteNav = document.querySelector("#site-nav");
+const narrowScreen = window.matchMedia("(max-width: 599px)");
+
+function setHeaderHeight() {
+  document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
+}
+function setMenu(open) {
+  siteNav.classList.toggle("open", open);
+  menuButton.setAttribute("aria-expanded", String(open));
+}
+menuButton.addEventListener("click", () => {
+  setMenu(!siteNav.classList.contains("open"));
+});
+siteNav.addEventListener("click", (event) => {
+  if (event.target.closest("a")) setMenu(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && siteNav.classList.contains("open")) {
+    setMenu(false);
+    menuButton.focus();
+  }
+});
+narrowScreen.addEventListener("change", () => {
+  if (!narrowScreen.matches) setMenu(false);
+});
+new ResizeObserver(setHeaderHeight).observe(header);
+setHeaderHeight();
+</script>
+</body>
+</html>

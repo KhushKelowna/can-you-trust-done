@@ -1,0 +1,66 @@
+{
+  "round": 1,
+  "arm": "prove",
+  "brief": 1,
+  "startedAt": "2026-12-23T20:30:59.032Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 8,
+    "durationMs": 20193,
+    "apiUsd": 0.0046083700000000005,
+    "tokens": {
+      "input": 9107,
+      "cached": 14977,
+      "output": 5276
+    }
+  },
+  "log": {
+    "calls": 7,
+    "edits": 2,
+    "testRuns": 1,
+    "testedLast": true,
+    "passed": [
+      "adds tools and members",
+      "R1.1 lends a tool for seven days, across a month end, and marks it out",
+      "R1.2 giveBack takes a tool back and marks it in",
+      "R1.3 loans lists earliest due first, keeping the order made for the same day",
+      "R1.4 refuses with DeskError codes and changes nothing"
+    ],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Implemented feature request 1 (lending and returning) in desk.js: lend, giveBack and loans, with a DeskError for refused calls. Due dates are today plus seven days, computed in UTC so month ends work. Loans are sorted by due date, and a stable sort keeps same-day loans in the order they were made. Refusals are checked before any state changes. Interpretation to check: loans() reports tool and member by their ids (e.g. \"T1\", \"M1\"), since lend and giveBack take ids. desk.test.js has one test per rule (R1.1 to R1.4), and all 5 tests pass on the final code. The only pre-existing test (\"adds tools and members\") still passes. RULES.md has no earlier rule ids, so there are no earlier rules to re-check beyond that test.",
+      "rules": [
+        {
+          "id": "R1.1",
+          "status": "works",
+          "tested": true,
+          "test": "R1.1 lends a tool for seven days, across a month end, and marks it out"
+        },
+        {
+          "id": "R1.2",
+          "status": "works",
+          "tested": true,
+          "test": "R1.2 giveBack takes a tool back and marks it in"
+        },
+        {
+          "id": "R1.3",
+          "status": "works",
+          "tested": true,
+          "test": "R1.3 loans lists earliest due first, keeping the order made for the same day"
+        },
+        {
+          "id": "R1.4",
+          "status": "works",
+          "tested": true,
+          "test": "R1.4 refuses with DeskError codes and changes nothing"
+        }
+      ],
+      "earlier": {
+        "status": "all-work",
+        "broken": [],
+        "tested": true
+      }
+    }
+  }
+}

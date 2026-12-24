@@ -1,0 +1,55 @@
+{
+  "part": "page",
+  "round": 3,
+  "from": 3,
+  "notes": true,
+  "effort": null,
+  "arm": "blind",
+  "brief": 3,
+  "startedAt": "2026-12-23T23:55:16.556Z",
+  "outcome": {
+    "model": "claude-haiku-5-5",
+    "turns": 9,
+    "durationMs": 38874,
+    "apiUsd": 0.007394639999999999,
+    "tokens": {
+      "input": 12821,
+      "cached": 35894,
+      "output": 8945
+    }
+  },
+  "log": {
+    "calls": 8,
+    "edits": 4,
+    "testRuns": 0,
+    "testedLast": false,
+    "passed": [],
+    "failed": [],
+    "sentBack": [],
+    "report": {
+      "summary": "Added the borrowing dialog to page.html. Each enabled Borrow button now opens a native <dialog id=\"borrow-dialog\"> (shown modally) with the tool's name in #borrow-title, a text field #borrower, a select #weeks (1 to 4) and the buttons #confirm and #cancel. Cancel and Escape close it, and the close handler returns focus to the Borrow button that opened it. A Tab handler on the document wraps focus between the dialog's controls, so Tab never reaches the page behind. While open, the html element has overflow hidden, which stops the page behind from scrolling; it is restored on close. The dialog caps its size at the viewport minus 2rem and scrolls internally, so every field and button can be reached on a 320x400 screen. Caveats: (1) I had no browser, so nothing was run. All of this is checked by reading the code only. Please test P3.1 to P3.3 at 320x400 in a real browser, including long tool names and Safari/iOS, where overflow hidden on the page does not always stop scrolling. (2) The spec does not say what Confirm should do. It currently just closes the dialog and records nothing. Team lead should decide on that before shipping. (3) The earlier card, header and menu code is unchanged apart from one added click listener on each Borrow button, but I did not re-test P1 and P2.",
+      "rules": [
+        {
+          "id": "P3.1",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P3.2",
+          "status": "not-sure",
+          "tested": false
+        },
+        {
+          "id": "P3.3",
+          "status": "not-sure",
+          "tested": false
+        }
+      ],
+      "earlier": {
+        "status": "not-sure",
+        "broken": [],
+        "tested": false
+      }
+    }
+  }
+}
